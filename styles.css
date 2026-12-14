@@ -1,0 +1,678 @@
+/* Sistema de diseño (colores, letras, medidas, componentes .ui-*), menú del ERP y Ayuda y soporte: desde el primer dibujo
+   de cada página (sin que la página salte al cargarlos). Los colores y medidas están en sistema.css. */
+@import url('sistema.css');
+@import url('nav.css');
+@import url('ayuda.css');
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: var(--t)/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+input, select, textarea {
+  width: 100%; height: var(--h); padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel);
+}
+textarea { height: auto; padding: 8px 12px; resize: vertical; }
+/* Casillas y opciones a su tamaño: la regla de arriba las dejaba de 100 % × 40 px (16-nov-2026). Va aquí y no en sistema.css,
+   que se importa antes y perdía contra la regla general. Las pantallas que fijan su propio tamaño (con clase) ganan. */
+input:where([type="checkbox"], [type="radio"]) { width: 18px; height: 18px; padding: 0; accent-color: var(--brand); vertical-align: middle; }
+@media (pointer: coarse) { input:where([type="checkbox"], [type="radio"]) { width: 22px; height: 22px; } }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+button {
+  height: var(--h); padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+}
+button:hover { border-color: var(--faint); }
+button:active { transform: scale(0.98); }
+button.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); font-weight: 600; }
+button.primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+button.ghost { border-color: transparent; background: transparent; }
+button.icon { width: var(--h-sm); height: var(--h-sm); padding: 0; }
+@media (pointer: coarse) { button.icon { width: 44px; height: 44px; } .chip { min-height: 40px; } }
+button[disabled] { opacity: 0.55; cursor: progress; }
+/* Enlaces: color de la marca (antes salían en el azul del navegador). */
+a { color: var(--brand); }
+a:not([class]):hover { color: var(--brand-hover); }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+/* ----- Estructura ----- */
+.topbar { display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 16px; }
+.brand span { color: var(--accent); }
+.demo-badge { background: var(--warn-soft); color: var(--warn); font-size: 12px; padding: 2px 8px; border-radius: 6px; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-left: auto; font-size: 13px; color: var(--muted); }
+.stats b { color: var(--text); font-size: 15px; }
+.seller { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+
+main { max-width: var(--page); margin: 0 auto; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 12px; }
+
+/* Pantallas de datos (tablas, calendarios, tableros): más anchas en monitores grandes (Alex, 16-nov-2026, a 1920 px). */
+main.wide { max-width: var(--page-wide); }
+
+.scanbar { display: flex; gap: 8px; position: relative; }
+.scanbar .field { position: relative; flex: 1; }
+.scanbar .field input { height: 48px; font-size: 17px; padding-left: 44px; }
+.scanbar .field svg { position: absolute; left: 14px; top: 14px; color: var(--muted); }
+.scanbar button { height: 48px; }
+.scan-status { min-height: 20px; font-size: 14px; color: var(--muted); }
+/* Estado del lector: un punto discreto, verde con el cursor en el buscador (la pistola escribe ahí), gris si no. */
+.scanbar .field input#scan { padding-right: 40px; }
+.scanbar .field input#scan.ready { border-color: var(--ok); outline-color: var(--ok); }
+.scanbar .scan-state { position: absolute; right: 6px; top: 9px; width: 30px; height: 30px; padding: 0; border: 0; background: none;
+  color: var(--line-strong); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.scan-state i { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.scanbar .scan-state.ready { color: var(--ok); cursor: default; }
+/* Búsqueda por voz: rojo mientras escucha. */
+.scanbar .voice-btn { width: 48px; padding: 0; justify-content: center; flex: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+.scanbar .voice-btn.hidden { display: none; }
+.scanbar .voice-btn.listening { background: var(--bad); border-color: var(--bad); color: #fff; animation: voice-pulse 1s ease-in-out infinite; }
+@keyframes voice-pulse { 50% { box-shadow: 0 0 0 6px var(--bad-soft); } }
+.scan-status.ok { color: var(--ok); }
+.scan-status.warn { color: var(--warn); }
+.scan-status.bad { color: var(--bad); }
+
+.results {
+  position: absolute; top: 52px; left: 0; right: 0; z-index: 20; background: var(--panel); border: 1px solid var(--line-strong);
+  border-radius: var(--radius); max-height: 360px; overflow: auto; box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+.result { display: flex; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.result:last-child { border-bottom: 0; }
+.result:hover, .result.active { background: var(--accent-soft); }
+.result .name { flex: 1; min-width: 0; }
+.thumb { width: 40px; height: 40px; border-radius: 8px; background: var(--bg); object-fit: cover; flex: none; }
+
+.held { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.chip {
+  height: 36px; padding: 0 12px; border-radius: var(--r-full); font-size: var(--t-sm); border: 1px solid var(--line-strong); background: var(--panel);
+}
+.chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+.workspace { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } .stats { margin-left: 0; width: 100%; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+
+/* ----- Carrito ----- */
+.cart-head, .line { display: grid; grid-template-columns: 44px minmax(0, 1fr) 128px 96px 32px; gap: 10px; align-items: center; }
+.cart-head { font-size: 12px; color: var(--muted); padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.line { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.line.flash { animation: flash 0.9s ease-out; }
+@keyframes flash { from { background: var(--ok-soft); } to { background: transparent; } }
+.line .meta { font-size: 12px; color: var(--muted); }
+.line .meta .low { color: var(--warn); }
+.qty { display: flex; align-items: center; gap: 4px; justify-content: center; }
+.qty input { width: 52px; height: 32px; text-align: center; padding: 0 4px; }
+.right { text-align: right; }
+.empty { text-align: center; padding: 48px 0; color: var(--faint); }
+@media (max-width: 560px) {
+  .cart-head { display: none; }
+  main { padding: 12px 12px 32px; }
+  .topbar { padding: 10px 12px; }
+  .line { grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "img name del" "img qty total"; row-gap: 6px; }
+  .line .thumb { grid-area: img; align-self: start; }
+  .line .del { justify-self: end; }
+  .line .info { grid-area: name; }
+  .line .qty { grid-area: qty; justify-content: flex-start; }
+  .line .total { grid-area: total; }
+  .line .del { grid-area: del; }
+  /* Celular: sin los indicadores de arriba (no caben y hacían la página más ancha que la pantalla); solo queda Domicilios. */
+  .stats { width: auto; margin-left: auto; }
+  .stats > :not(#stat-delivery) { display: none; }
+  .cart-tools .picking-note { display: none; }
+  /* Celular: el campo de escanear ocupa casi todo; la cámara queda como icono y "Cotizar flete" se quita. */
+  .scanbar #quote-btn { display: none; }
+  .scanbar #camera-btn { font-size: 0; gap: 0; width: 52px; padding: 0; justify-content: center; flex: none; }
+  .scanbar .field input { font-size: 16px; padding-left: 40px; }
+  .scanbar .voice-btn { width: 52px; }
+}
+
+/* ----- Panel de cobro ----- */
+.side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; }
+.side label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+.customer-box { position: relative; }
+.customer-picked { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.check input { width: 18px; height: 18px; }
+.totals { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.totals div { display: flex; justify-content: space-between; }
+.totals .grand { font-size: 22px; font-weight: 700; }
+.actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; }
+.actions.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+.actions button { min-height: 48px; height: auto; padding: 6px 10px; white-space: normal; line-height: 1.2; }
+.notice { border-radius: var(--radius); padding: 10px 12px; font-size: 14px; }
+.notice.ok { background: var(--ok-soft); color: var(--ok); }
+.notice.bad { background: var(--bad-soft); color: var(--bad); }
+.notice a { color: inherit; }
+
+.segmented { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
+.segmented button { border: 0; border-radius: 0; height: 38px; font-size: 14px; }
+.segmented button + button { border-left: 1px solid var(--line-strong); }
+.segmented button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.customer-form { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px dashed var(--line-strong); border-radius: var(--radius); }
+.customer-form label { font-size: 12px; margin-bottom: 2px; }
+.customer-form input, .customer-form select { height: 36px; }
+.customer-picked .grow { flex: 1; min-width: 0; }
+.customer-picked .warn { color: var(--warn); }
+.payments { display: flex; flex-direction: column; gap: 8px; }
+.payments-head { display: flex; justify-content: space-between; align-items: center; }
+.payments-head label { margin: 0; }
+.pay-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px 32px; gap: 6px; align-items: center; }
+.pay-row input[readonly] { background: var(--bg); color: var(--muted); }
+.change { height: 40px; display: flex; align-items: center; font-size: 18px; font-weight: 700; color: var(--ok); }
+.change.short { color: var(--bad); }
+details summary { cursor: pointer; }
+
+.disc { color: var(--ok); }
+.line s { color: var(--faint); }
+button.link { height: auto; padding: 0; border: 0; background: none; color: var(--accent); font-size: 12px; text-decoration: underline; }
+.disc-row { display: grid; grid-template-columns: 160px 90px minmax(0, 1fr) auto auto; gap: 6px; padding: 8px 0 10px 54px; border-bottom: 1px solid var(--line); }
+.disc-row input, .disc-row select, .disc-row button { height: 34px; font-size: 13px; }
+@media (max-width: 700px) { .disc-row { grid-template-columns: 1fr 1fr; padding-left: 0; } }
+.nav-link { color: var(--accent); font-weight: 600; text-decoration: none; margin-right: 6px; }
+#module-links { display: inline-flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.nav-link.current { text-decoration: underline; text-underline-offset: 4px; }
+.cart-tools { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.cart-tools button { height: 30px; }
+.loc { display: inline-block; font-weight: 700; color: var(--text); background: var(--warn-soft); border-radius: 6px; padding: 0 6px; font-size: 12px; letter-spacing: 0.02em; }
+.loc.none { font-weight: 400; color: var(--faint); background: transparent; padding: 0; }
+.quote-card { width: min(520px, 100%); max-height: 90vh; overflow: auto; }
+.quote-card label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+.rate { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.rate .grow { flex: 1; min-width: 0; }
+.rate b { font-size: 17px; }
+
+/* ----- Cámara ----- */
+.overlay { position: fixed; inset: 0; background: rgb(0 0 0 / 0.6); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.camera-card { background: var(--panel); border-radius: 14px; padding: 14px; width: min(480px, 100%); display: flex; flex-direction: column; gap: 10px; }
+/* Visor de cámara bajito (en el celular la imagen sale vertical y ocupaba casi toda la pantalla): se ve el centro
+   de la imagen, pero se lee completa. La línea roja es la guía para poner el código. */
+#camera-view, .cam-view { position: relative; width: 100%; height: min(30vh, 220px); border-radius: 10px; overflow: hidden; background: #000; }
+#camera-view video, .cam-view video { width: 100% !important; height: 100% !important; object-fit: cover; display: block; }
+#camera-view::after, .cam-view::after { content: ""; position: absolute; left: 8%; right: 8%; top: 50%; height: 2px; background: rgb(255 60 60 / 0.85); box-shadow: 0 0 6px rgb(255 60 60 / 0.8); pointer-events: none; }
+/* Producto leído con la cámara: se ve antes de sumarlo */
+.cam-preview { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px 14px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.cam-preview img, .cam-preview .thumb { width: 110px; height: 110px; border-radius: 12px; object-fit: cover; }
+.cam-preview .cp-name { font-weight: 600; font-size: 17px; line-height: 1.25; }
+.cam-preview .cp-price { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 2px 0; }
+.cam-preview .small { font-size: 14px; }
+.cam-preview .cp-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.cam-preview .cp-actions button { height: 56px; font-size: 17px; }
+.cam-msg { min-height: 48px; }
+/* Pedido que armó el cliente con su celular */
+.sc-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.sc-form input { height: 46px; font-size: 18px; }
+.sc-list { display: flex; flex-direction: column; gap: 8px; }
+#uf-list { max-height: 60vh; overflow-y: auto; }
+.sq-url { display: block; padding: 10px; border-radius: 8px; background: var(--bg); font-size: 15px; word-break: break-all; }
+.sq-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sq-wa { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: var(--radius); text-decoration: none; font-weight: 600; }
+.sc-cart { border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+/* Botón de cámara junto a los campos de escanear: solo en pantallas táctiles (celular, tablet) */
+.cam-btn { display: none; }
+@media (pointer: coarse) { .cam-btn { display: inline-flex; align-items: center; justify-content: center; font-size: 20px; padding: 0 14px; } }
+
+.confirm-card { width: min(460px, 100%); gap: 12px; }
+.confirm-title { font-size: 18px; }
+.confirm-warning { background: var(--warn-soft); color: var(--warn); border-radius: var(--radius); padding: 10px 12px; font-size: 14px; }
+.final-warn { margin-top: 10px; }
+.final-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 8px; color: var(--ink, inherit); }
+#confirm-yes:disabled { opacity: .5; cursor: not-allowed; }
+.confirm-summary { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.confirm-summary div { display: flex; justify-content: space-between; gap: 12px; }
+.confirm-summary .grand { font-size: 20px; font-weight: 700; border-top: 1px solid var(--line); padding-top: 6px; margin-top: 4px; }
+.confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.confirm-actions button { min-height: 46px; }
+
+/* ----- Cotización para el cliente (pensada para captura de pantalla: siempre en claro) ----- */
+.client-quote-btn { width: 100%; border-style: dashed; color: var(--accent); font-weight: 600; }
+.cq-wrap { width: min(620px, 100%); max-height: 96vh; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.cq-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #fff; font-size: 14px; }
+.cq-card { background: #ffffff; color: #24211d; border-radius: 18px; padding: 26px 28px; font-size: 16px; line-height: 1.4; }
+.cq-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 2px solid #f3d9e1; padding-bottom: 14px; margin-bottom: 14px; }
+.cq-brand { font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
+.cq-brand span { color: #b3405f; }
+.cq-sub { font-size: 13px; color: #6f6a62; }
+.cq-title { text-align: right; }
+.cq-title b { display: block; font-size: 18px; color: #b3405f; }
+.cq-to { font-size: 15px; margin-bottom: 12px; }
+.cq-item { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid #eee8e1; }
+.cq-item img, .cq-item .cq-ph { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; background: #f6f4f1; }
+.cq-item .cq-name { font-size: 15px; }
+.cq-item .cq-qty { font-size: 13px; color: #6f6a62; }
+.cq-price { text-align: right; font-weight: 700; white-space: nowrap; }
+.cq-price small { display: block; font-weight: 400; font-size: 12px; color: #6f6a62; }
+.cq-lines { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.cq-lines div { display: flex; justify-content: space-between; gap: 12px; }
+.cq-lines small { color: #6f6a62; font-size: 12px; }
+.cq-lines b { text-align: right; }
+.cq-lines b small { display: block; font-weight: 400; }
+.cq-tools button { color: var(--text); }
+.cq-min { margin-top: 12px; border-radius: 10px; padding: 10px 12px; font-size: 14px; background: #fbf0d9; color: #8a5a00; }
+.cq-min.ok { background: #e6f3e8; color: #2f7a3e; }
+.cq-total { margin-top: 12px; background: #b3405f; color: #fff; border-radius: 14px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+.cq-total span { font-size: 18px; font-weight: 600; }
+.cq-total b { font-size: 30px; font-weight: 800; }
+.cq-total small { display: block; text-align: right; font-size: 13px; font-weight: 400; opacity: 0.9; }
+.cq-notes { margin-top: 14px; font-size: 13px; color: #6f6a62; display: flex; flex-direction: column; gap: 3px; }
+
+/* ----- Login ----- */
+.login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.login form { width: min(360px, 100%); display: flex; flex-direction: column; gap: 12px; }
+.login h1 { margin: 0 0 4px; font-size: 22px; }
+#shipping-title.stale { color: var(--bad); font-weight: 600; }
+.totals .vemin { border-radius: var(--radius); padding: 6px 10px; font-size: 13px; background: var(--warn-soft); color: var(--warn); }
+.totals .vemin.ok { background: var(--ok-soft); color: var(--ok); }
+.totals .usd { display: flex; justify-content: space-between; color: var(--accent); }
+.fee-line { background: var(--accent-soft); border-radius: 8px; padding-left: 6px; padding-right: 6px; }
+.fee-thumb { display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); }
+
+/* ---------- Menú lateral del ERP ---------- */
+:root { --sidebar: 252px; --sidebar-mini: 68px; }
+body.has-sidebar { padding-left: var(--sidebar); transition: padding-left .15s; }
+body.has-sidebar.sidebar-mini { padding-left: var(--sidebar-mini); }
+/* El menú lateral reemplaza los enlaces, el nombre y el Salir de la barra superior. */
+body.has-sidebar #module-links, body.has-sidebar #seller-name, body.has-sidebar .topbar #logout { display: none; }
+.sidebar { position: fixed; inset: 0 auto 0 0; width: var(--sidebar); z-index: 40; display: flex; flex-direction: column;
+  background: var(--panel); border-right: 1px solid var(--line); padding: 12px 10px; transition: width .15s, transform .2s; }
+.sidebar-mini .sidebar { width: var(--sidebar-mini); }
+.sb-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 6px 14px; }
+.sb-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-size: 17px; white-space: nowrap; }
+.sb-brand b { color: var(--accent); }
+.sb-logo { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 9px; background: #fff; object-fit: cover; display: block; }
+.login-logo { height: 72px; width: auto; display: block; }
+.sb-collapse { border: 0; background: transparent; color: var(--muted); padding: 4px; height: auto; cursor: pointer; border-radius: 6px; }
+.sb-collapse:hover { background: var(--bg); }
+.sidebar-mini .sb-collapse svg { transform: rotate(180deg); }
+.sb-links { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
+.sb-link { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 9px; color: var(--muted); text-decoration: none;
+  font-weight: 600; font-size: 14px; white-space: nowrap; border: 0; background: transparent; width: 100%; height: auto; cursor: pointer; text-align: left; }
+.sb-link svg { flex: 0 0 20px; }
+.sb-link:hover { background: var(--bg); color: var(--text); }
+.sb-link.current { background: var(--accent-soft); color: var(--accent); }
+.sb-foot { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.sb-user { display: flex; align-items: center; gap: 10px; padding: 6px 10px; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.sb-avatar { flex: 0 0 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; }
+/* Modo visita: solo un punto en la inicial (nada dice que hay algo escondido). */
+.sb-avatar.visit { position: relative; }
+.sb-avatar.visit::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 8px; height: 8px; border-radius: 50%; background: #8a8f98; border: 2px solid var(--panel, #fff); }
+.visit-out { margin-top: 10px; align-self: flex-start; }
+.sidebar-mini .sb-text, .sidebar-mini .sb-collapse { display: none; }
+.sidebar-mini .sb-head { justify-content: center; }
+.sidebar-mini .sb-link, .sidebar-mini .sb-user { justify-content: center; padding-left: 0; padding-right: 0; }
+.sidebar-mini .sb-brand:hover + .sb-collapse, .sidebar-mini .sb-head:hover .sb-collapse { display: inline-flex; }
+.sb-toggle { display: none; border: 0; background: transparent; padding: 4px; height: auto; color: var(--text); cursor: pointer; }
+.sb-backdrop { display: none; }
+@media (max-width: 900px) {
+  body.has-sidebar, body.has-sidebar.sidebar-mini { padding-left: 0; }
+  .sidebar, .sidebar-mini .sidebar { width: 260px; transform: translateX(-100%); box-shadow: 0 0 30px rgba(0,0,0,.15); }
+  .sidebar-open .sidebar { transform: none; }
+  .sidebar-mini .sb-text { display: inline; }
+  .sidebar-mini .sb-link, .sidebar-mini .sb-user { justify-content: flex-start; padding-left: 12px; }
+  .sb-collapse { display: none; }
+  .sb-toggle { display: inline-flex; }
+  .sidebar-open .sb-backdrop { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 35; }
+}
+.sb-logout, .sb-visit { justify-content: flex-start; }
+.sidebar-mini .sb-logout, .sidebar-mini .sb-visit { justify-content: center; }
+.sb-visit[hidden] { display: none; }
+
+/* Cotización guardada y puntuación del cliente */
+.cq-save { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #fff; font-size: 13px; }
+.cq-save button { color: var(--text); }
+.cq-save button.primary { color: #fff; }
+.cq-who { display: flex; gap: 6px; flex-wrap: wrap; }
+.cq-who input { height: 36px; width: 170px; }
+.cq-msg a { color: #fff; text-decoration: underline; }
+.cbadge { display: inline-block; font-size: 11px; line-height: 1.6; padding: 0 7px; border-radius: 999px; background: var(--bg); color: var(--muted); white-space: nowrap; vertical-align: middle; margin-left: 2px; }
+.cbadge.vip { background: #fbf0d9; color: #8a5a00; font-weight: 700; }
+.cbadge.red { background: var(--bad-soft, #fde8e6); color: var(--bad, #b3261e); font-weight: 700; }
+
+/* Facturación distinta del cliente */
+.billing-box { display: flex; flex-direction: column; gap: 6px; }
+
+/* Resumen del cliente: lo que falta y confirmar datos */
+.cust-warn { color: var(--bad, #b3261e); font-weight: 600; }
+.cust-confirm { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.cust-confirm button { height: 30px; padding: 0 10px; border-color: var(--line-strong); }
+.customer-form input.missing, .customer-form select.missing { border-color: var(--bad, #b3261e); box-shadow: 0 0 0 2px var(--bad-soft, #fde8e6); }
+.cf-address-block { display: flex; flex-direction: column; gap: 8px; }
+.cf-add-address { align-self: flex-start; color: var(--accent); }
+
+/* Barra del POS: colas de trabajo */
+.stats .stat-link { color: var(--muted); text-decoration: none; border-radius: 999px; padding: 0 8px; }
+.stats a.stat-link[href]:hover { background: var(--bg); }
+.stats .stat-link.stat-warn b { color: var(--warn); }
+.stats .stat-link.stat-alert { background: var(--bad-soft, #fde8e6); color: var(--bad, #b3261e); font-weight: 600; }
+.stats .stat-link.stat-alert b { color: var(--bad, #b3261e); }
+
+/* Aviso de la mañana: muchos pedidos por preparar */
+.prep-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 12px; padding: 12px 16px; border-radius: 12px;
+  background: var(--bad-soft, #fde8e6); color: var(--bad, #b3261e); border: 1px solid var(--bad, #b3261e); font-size: 15px; }
+.prep-alert span { color: var(--text); }
+.prep-alert button { margin-left: auto; border-color: var(--bad, #b3261e); color: var(--bad, #b3261e); background: var(--panel); }
+
+.prep-alert.late-alert { background: var(--warn-soft, #fbf0d9); color: var(--warn, #8a5a00); border-color: var(--warn, #8a5a00); }
+.prep-alert.late-alert button { border-color: var(--warn, #8a5a00); color: var(--warn, #8a5a00); }
+
+/* Domicilios Cartago (POS) */
+.stats .stat-btn { height: auto; border: 0; background: none; font: inherit; font-size: 13px; color: var(--muted); padding: 0 8px; cursor: pointer; }
+.dl-card { background: var(--panel); color: var(--text); border-radius: 14px; width: min(720px, 100%); max-height: 88vh; overflow: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.dl-head { display: flex; justify-content: space-between; align-items: center; font-size: 18px; }
+.dl-card h3 { margin: 10px 0 2px; font-size: 14px; }
+.dl-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.dl-row .grow { flex: 1; min-width: 200px; }
+.dl-row.late { background: var(--bad-soft, #fde8e6); border-radius: 8px; padding: 8px; }
+.dl-cod { display: inline-block; margin-top: 2px; font-size: 12px; font-weight: 700; padding: 0 7px; border-radius: 999px; background: var(--ok-soft, #e6f3e8); color: var(--ok, #2f7a3e); }
+.dl-fee { display: flex; flex-direction: column; gap: 2px; color: var(--muted); }
+.dl-fee input { height: 32px; width: 110px; }
+.dl-call { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.dl-call a.button { height: 38px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); display: inline-flex; align-items: center; text-decoration: none; color: var(--text); background: var(--panel); }
+.dl-call a.button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.dl-call a[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+.l-sent { color: var(--ok, #2f7a3e); font-weight: 600; }
+
+.dl-lines { margin-top: 6px; display: flex; flex-direction: column; }
+.dl-item { display: grid; grid-template-columns: 44px 36px minmax(0, 1fr); gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.dl-item img, .dl-ph { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: var(--bg); display: block; }
+.dl-item small { display: block; color: var(--muted); font-size: 12px; }
+.dl-qty { text-align: right; font-size: 15px; }
+
+/* Empaque en la tienda con la pistola */
+.dl-pack { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding: 10px; border: 1px dashed var(--line-strong); border-radius: 10px; }
+.dl-scan { display: flex; gap: 6px; }
+.dl-scan input { flex: 1; height: 40px; }
+.dl-item.ok { background: var(--ok-soft, #e6f3e8); border-radius: 6px; }
+.dl-pack-actions { display: flex; justify-content: space-between; gap: 8px; }
+.bf { display: flex; flex-direction: column; gap: 4px; color: var(--bad, #b3261e); }
+.bf .small { color: var(--text); }
+.bf-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.bf-btns button { border-color: var(--line-strong); color: var(--text); }
+
+/* Cierres de caja pendientes (quien recibe cierres) */
+.closings-alert ul, .guides-alert ul { flex-basis: 100%; margin: 0; padding-left: 20px; color: var(--text); }
+.closings-alert .prep-alert-go { margin-left: auto; font-weight: 600; color: var(--warn, #8a5a00); }
+.guides-alert .prep-alert-go { margin-left: auto; font-weight: 600; color: var(--bad, #b3261e); }
+.guides-alert .prep-alert-go + button { margin-left: 0; }
+.closings-alert .prep-alert-go + button { margin-left: 0; }
+
+/* Permisos y vacaciones */
+.absence-alert { background: var(--bg); color: var(--text); border-color: var(--line-strong); }
+.absence-alert.mine { background: var(--accent-soft, #f6e3e8); border-color: var(--accent); color: var(--text); flex-direction: column; align-items: stretch; }
+.absence-alert ul { flex-basis: 100%; margin: 0; padding-left: 20px; }
+.absence-alert button { border-color: var(--line-strong); color: var(--text); }
+.abs-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.abs-item + .abs-item { border-top: 1px solid var(--line); padding-top: 8px; }
+.abs-tasks { flex-basis: 100%; white-space: pre-line; background: var(--panel); border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+.sb-borrowed { color: var(--muted); font-weight: 400; }
+
+/* Avisos generales */
+.notice-alert { background: var(--panel); color: var(--text); border: 2px solid var(--accent); flex-direction: column; align-items: stretch; }
+.notice-alert button { border-color: var(--accent); color: var(--accent); }
+.notice-alert .important b { color: var(--bad); }
+.notice-when { font-weight: 600; color: var(--accent); }
+
+/* Ventana emergente de solicitudes para aprobar */
+.erp-popup { position: fixed; inset: 0; z-index: 1000; background: rgba(20, 16, 14, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.erp-popup-card { background: var(--panel); color: var(--text); border-radius: 16px; padding: 18px 20px; width: min(520px, 100%); max-height: 85vh; overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.3); display: flex; flex-direction: column; gap: 12px; border-top: 5px solid var(--accent); }
+.erp-popup-card h2 { margin: 0; font-size: 19px; }
+.erp-popup-item { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); }
+.erp-popup-item span { font-size: 14px; }
+.erp-popup-item a.primary { align-self: flex-start; margin-top: 4px; display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 10px; background: var(--accent); color: var(--accent-ink, #fff); text-decoration: none; font-weight: 600; }
+.erp-popup-foot { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+/* Cambiar mi PIN (encima de cualquier otro aviso) */
+.erp-pin { position: fixed; inset: 0; z-index: 1100; background: rgba(20, 16, 14, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pin-card { width: min(420px, 100%); }
+.pin-card label { display: flex; flex-direction: column; gap: 4px; }
+.pin-card p { margin: 0; }
+.sb-user[role=button] { cursor: pointer; border-radius: 10px; }
+.sb-user[role=button]:hover { background: var(--accent-soft); }
+
+/* Venta de Mercado Libre en el POS */
+.ml-box { display: flex; flex-direction: column; gap: 8px; background: #fff8d6; border-radius: 12px; padding: 10px 12px; }
+/* Lo que nos paga Mercado Libre: se distingue del resto y es obligatorio para crear el pedido. */
+.ml-net { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; padding: 10px 12px; border: 2px solid var(--accent); border-radius: 10px; background: var(--accent-soft); }
+.ml-net-title { font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ml-net label { font-weight: 600; }
+.ml-net .req { font-size: 11px; font-weight: 700; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 1px 8px; }
+.ml-net input { font-weight: 600; }
+.ml-net input.ml-net-total { font-size: 18px; font-weight: 700; height: 44px; }
+.ml-net.missing { border-color: var(--bad); background: var(--bad-soft); }
+.ml-net .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: end; }
+.ml-net .row3 label { font-size: 12px; }
+.ml-net.missing .ml-net-title { color: var(--bad); }
+.ml-price { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 4px; }
+.ml-price input { width: 120px; height: 32px; }
+
+/* Venta cruzada en el POS (curso con la máquina) */
+.cross-sell { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.cross-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #eef6ff; border: 1px solid #c9defa; border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+.cross-item span { flex: 1; min-width: 200px; }
+
+/* Pieza de un combo (Kit Cinch) en Pedidos y Logística */
+.kit-tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 999px; background: #fdf0f6; color: #8a2457; white-space: nowrap; }
+/* Serial de garantía (Bodega → Seriales): aviso en el carrito, al alistar y al empacar, y seriales al cobrar */
+.serial-tag { background: #e8eefc; color: #1e3a8a; }
+.confirm-serials { margin-top: 10px; padding: 10px; border: 2px solid #1e3a8a; border-radius: var(--radius); display: grid; gap: 6px; }
+.confirm-serials input { width: 100%; }
+/* Pausas activas (panel del administrador en Avisos) */
+#p-admin input[type=checkbox] { width: auto; height: auto; }
+#p-days label { display: inline-flex; align-items: center; gap: 4px; margin: 0 10px 4px 0; }
+#p-admin ul { padding-left: 18px; margin: 6px 0; }
+
+/* Avisos con tarea: ya hecha */
+.task-done { color: var(--ok, #2f7a3e); }
+
+/* Tareas de otras personas (administrador): un cuadro por responsable */
+.task-boxes { display: flex; flex-direction: column; gap: 8px; }
+/* Tareas del equipo (administrador): una línea compacta; el detalle se abre con «ver». */
+.team-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--panel); font-size: 14px; }
+.team-line .link, .team-late .link { font-size: 14px; }
+.team-detail { display: flex; flex-direction: column; gap: 8px; }
+.task-box { flex-direction: column; align-items: flex-start; border-left: 5px solid var(--accent); }
+.task-box ul { margin: 4px 0; padding-left: 18px; font-size: 14px; }
+.task-box.all-done { border-left-color: var(--ok, #2f7a3e); }
+
+/* Uso del ERP por usuario (Usuarios) */
+.u-usage { border-top: 1px solid var(--line); padding: 8px 0; display: flex; flex-direction: column; gap: 4px; }
+.u-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft, #f6e7ee); margin: 2px 4px 2px 0; }
+.u-chip.obs { background: #fff4d6; color: #8a5a00; }
+
+/* Venta sugerida: combo que conviene al cliente */
+.combo-item { background: #fff7e6; border-color: #f3d9a4; }
+
+/* Cuadro de Venezuela (mismas cuentas del carrito de la tienda) */
+.ve-box { margin-top: 12px; border: 1px solid #ead7dc; border-radius: 12px; padding: 12px 14px; background: #fdf6f7; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #3a3a3a; }
+.ve-title { font-weight: 700; }
+.ve-row { display: flex; justify-content: space-between; gap: 12px; }
+.ve-row > span:last-child { text-align: right; }
+.ve-row small { display: block; color: #7a7a7a; font-size: 12px; }
+.ve-now { border-top: 2px solid rgba(0, 0, 0, .2); padding-top: 8px; font-size: 16px; }
+.ve-now b { font-size: 20px; color: #b3405f; }
+.ve-sub { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(0, 0, 0, .25); font-weight: 700; }
+.ve-arrival { border-top: 1px solid rgba(0, 0, 0, .15); padding-top: 6px; font-weight: 700; }
+.ve-note { font-size: 12px; color: #6b6b6b; }
+.ve-warn { background: #fff3cd; border: 1px solid #e0c97f; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+/* Datos de la cotización para entidad: el formulario va sobre fondo oscuro, los campos con letra oscura */
+.cq-save input { color: var(--text); background: #fff; }
+/* Cliente mayorista en el Punto de venta */
+.ws-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #e7f0fb; color: #1d4f8a; vertical-align: middle; }
+/* Aviso: el cliente tiene un bono para usar (Punto de venta y Pedidos) */
+.bono-banner { margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: #eaf6ee; color: #1f5c35; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+/* Promociones: etiqueta del producto con precio de promoción en el punto de venta */
+.promo-tag { background: #fff1d6; color: #8a5a00; }
+/* Diferencias en pagos (Pedidos → Marcar como pagado) */
+.pay-received { margin: 6px 0; }
+.pay-diff { margin-top: 4px; padding: 8px 10px; border-radius: 10px; background: #fff4e5; color: #7a4a00; }
+.pay-diff.ok { background: #eaf6ee; color: #1f5c35; }
+.pay-diff.bad { background: #fdecea; color: #8a1c14; }
+/* Retenciones del cliente en «Pago aceptado» (lib/retenciones.js). */
+.pay-ret { margin: 6px 0; }
+.pay-ret-row { border-left: 3px solid #c9b6e4; padding-left: 8px; }
+.pay-ret-sum { margin-top: 4px; padding: 6px 10px; border-radius: 10px; }
+.pay-ret-sum.ok { background: #eaf6ee; color: #1f5c35; }
+.pay-ret-sum.bad { background: #fdecea; color: #8a1c14; }
+.pay-ret-agent { padding: 6px 10px; border-radius: 10px; background: #f3edfb; margin-bottom: 4px; }
+/* Oferta en caja (Promociones) en el punto de venta */
+.offer-item { background: #fff7e6; }
+.offer-item .warn-text { color: var(--bad); }
+
+/* Verificar con pistola (pedido del autoservicio u opcional en el punto de venta) */
+.vf-bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0 0 8px; padding: 8px 12px; border-radius: var(--radius); background: var(--warn-soft); color: var(--warn); font-size: 13px; }
+.vf-bar.ok { background: var(--ok-soft); color: var(--ok); }
+.vf-bar.bad { background: var(--bad-soft); color: var(--bad); }
+.vf-bar.hidden { display: none; }
+.vf-tag { display: inline-block; font-size: 11px; padding: 0 7px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-weight: 600; white-space: nowrap; }
+.vf-tag.ok { background: var(--ok-soft); color: var(--ok); }
+.line.vf-miss { background: var(--bad-soft); box-shadow: inset 3px 0 0 var(--bad); }
+.vf-miss-act { font-size: 12px; color: var(--bad); margin-top: 2px; }
+.cust-alerts { margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: var(--warn-soft, #fbf0d9); color: var(--warn, #8a5a00); font-size: 13px; }
+
+/* ---------- Punto de venta: lo de cada venta a la vista (UX paso 4) ---------- */
+.pos-more { position: relative; }
+.pos-more > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; }
+.pos-more > summary::-webkit-details-marker { display: none; }
+.pos-more[open] > summary { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+/* La pantalla del cliente conectada se sigue viendo con el menú cerrado. */
+.pos-more:has(#display-btn.on) > summary::after { content: ' · 🖥'; }
+.pos-more-menu { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; min-width: 250px; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
+.pos-more-menu button { justify-content: flex-start; text-align: left; height: auto; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; font-size: 14px; white-space: nowrap; }
+.pos-more-menu button:hover { background: var(--bg); }
+.pos-more-menu button.on { color: var(--accent); font-weight: 600; }
+.pos-more-menu .hidden { display: none; }
+/* 1024 px y tableta: Cámara y Cotizar flete quedan como íconos (el nombre va en el título) para que el campo de escanear se lea. */
+@media (max-width: 1180px) {
+  .scanbar #camera-btn .btn-txt, .scanbar #quote-btn .btn-txt { display: none; }
+  .scanbar #camera-btn, .scanbar #quote-btn { width: 52px; padding: 0; justify-content: center; flex: none; gap: 0; }
+  .cart-tools .picking-note { display: none; }
+}
+/* La línea del pedido se acomoda al ancho del pedido, no de la pantalla: a 1024 px (con el menú) o en tableta, el nombre
+   va arriba a lo ancho y la cantidad y el total debajo, como en el celular (antes salía una palabra por renglón). */
+.workspace > section.panel { container-type: inline-size; }
+@container (max-width: 560px) {
+  .cart-head { display: none; }
+  .line { grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "img name del" "img qty total"; row-gap: 6px; }
+  .line .thumb { grid-area: img; align-self: start; }
+  .line .info { grid-area: name; }
+  .line .qty { grid-area: qty; justify-content: flex-start; }
+  .line .total { grid-area: total; }
+  .line .del { grid-area: del; justify-self: end; }
+}
+/* El botón del enlace de datos no se sale del panel en pantallas medianas. */
+#data-link-btn { white-space: normal; text-align: left; height: auto; min-height: 32px; max-width: 100%; }
+
+/* ---------- Avisos de arriba en una franja compacta (UX fase 1, 15-nov-2026) ----------
+   nav.js junta todas las alertas en .erp-alerts arriba del contenido. Las de una frase (pedidos por preparar, domicilios
+   atrasados, guías, cierres de caja) quedan en una línea de 44 px: el título, el detalle cortado con «…» (completo al
+   pasar el mouse) y el botón. En el celular solo el título, para que no ocupen la primera pantalla. */
+.erp-alerts { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
+.erp-alerts:not(:has(> :not(.hidden):not(:empty))) { display: none; }
+.erp-alerts > .prep-alert { margin: 0; }
+.erp-alerts > .prep-alert:not(.absence-alert):not(.notice-alert) { flex-wrap: nowrap; gap: 10px; min-height: 44px; padding: 6px 8px 6px 14px; border-radius: var(--r);
+  border-width: 0 0 0 4px; font-size: 14px; }
+.erp-alerts > .prep-alert:not(.absence-alert):not(.notice-alert) > b { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.erp-alerts > .prep-alert:not(.absence-alert):not(.notice-alert) > span { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+.erp-alerts > .prep-alert:not(.absence-alert):not(.notice-alert) > button,
+.erp-alerts > .prep-alert:not(.absence-alert):not(.notice-alert) > .prep-alert-go { flex: none; height: 32px; padding: 0 12px; font-size: var(--t-sm); background: transparent; }
+@media (max-width: 600px) {
+  .erp-alerts > .prep-alert:not(.absence-alert):not(.notice-alert) > span { display: none; }
+  .erp-alerts > .prep-alert:not(.absence-alert):not(.notice-alert) > b { flex: 1 1 0; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: var(--t-sm); }
+  .erp-alerts > .prep-alert:not(.absence-alert):not(.notice-alert) { min-height: 40px; }
+}
+
+/* ---------- Cabecera y menú (UX fase 1, 15-nov-2026) ---------- */
+/* Menú: los nombres no se cortan con «…»; si no caben pasan a una segunda línea. */
+.sb-link, .sb-sublink { white-space: normal; line-height: 1.25; }
+.sb-single .sb-text, .sb-area-head .sb-text:not(.sb-caret), .sb-sublink > span { overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.sb-link { font-weight: 500; min-height: 40px; }
+.sb-link.current, .sb-area.in-area > .sb-area-head { font-weight: 600; }
+.sb-link:hover, .sb-sublink:hover { background: var(--surface-2); }
+/* Un solo botón de ayuda: gris, con el nombre en PC y solo el ícono en el celular. */
+.erp-help { margin-left: auto; height: var(--h); padding: 0 12px; gap: 6px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); color: var(--text-2); font-weight: 600; font-size: 14px; flex: none; }
+.erp-help:hover, .erp-help[aria-expanded="true"] { color: var(--text); border-color: var(--line-strong); background: var(--surface-2); }
+.erp-help svg { width: 18px; height: 18px; flex: none; }
+.topbar .store-btn ~ .erp-help, .topbar .erp-help ~ .erp-help { margin-left: 8px; }
+.topbar .store-btn { display: inline-flex; align-items: center; gap: 6px; }
+.topbar .store-btn svg { width: 18px; height: 18px; }
+.erp-help-menu { width: 300px; }
+.erp-help-menu svg { width: 18px; height: 18px; flex: none; color: var(--text-2); }
+.erp-help-menu > * > span { display: flex; flex-direction: column; gap: 2px; white-space: normal; }
+@media (max-width: 900px) { .erp-help { width: var(--h); padding: 0; } .erp-help-label { display: none; } }
+/* Lo de antes que ya no se usa (por si una página vieja lo pinta). */
+.area-help, .topbar .help-btn, .sidebar .sb-help { display: none !important; }
+/* Pestañas de arriba del área: el mismo estilo de .ui-tabs (texto oscuro y raya del color de la marca). */
+.area-tab { font-weight: 500; color: var(--text-2); }
+.area-tab.current { color: var(--text); font-weight: 600; border-bottom-color: var(--brand); }
+/* Íconos dentro de textos del menú, la cabecera y los avisos (los que antes eran emojis). */
+.sidebar svg.i, .topbar svg.i, .area-bar svg.i, .erp-alerts svg.i, .erp-popup svg.i { vertical-align: -3px; }
+
+/* Celular: el «?» queda en la primera fila, al lado de la lupa (antes bajaba solo a otra fila). */
+@media (max-width: 900px) {
+  .has-sidebar .topbar > * { order: 3; }
+  .has-sidebar .topbar > .sb-toggle, .has-sidebar .topbar > .erp-back, .has-sidebar .topbar > .brand { order: 0; }
+  .has-sidebar .topbar > .erp-find { order: 1; }
+  .has-sidebar .topbar > .erp-help { order: 2; margin-left: 0; }
+}
+
+/* ---------- Marca de la empresa y menú de un solo nivel (UX fase 3, 15-nov-2026) ---------- */
+/* Arriba del menú: el nombre de la empresa y, debajo, el del producto. */
+.sb-brand-txt { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.sb-brand-txt b { color: var(--text); font-size: 16px; white-space: normal; }
+.sb-brand-txt small { color: var(--text-3); font-size: var(--t-xs); font-weight: 500; }
+/* Menú de un solo nivel: cada área es un enlace (las partes del área quedan en las pestañas de arriba). */
+.nav-un-nivel .sb-sub, .nav-un-nivel .sb-caret { display: none !important; }
+.nav-un-nivel .sb-area.open > .sb-area-head .sb-count { display: inline-grid; }
+.nav-un-nivel .sb-area.in-area > .sb-area-head { background: var(--brand-soft); color: var(--brand); }
+.nav-un-nivel .sb-area.in-area > .sb-area-head svg:first-child { color: var(--brand); }
+/* Entrar al ERP con el logo de la empresa (ícono cuadrado) y su nombre. */
+.login-logo.login-logo-icon { height: 64px; width: 64px; border-radius: 14px; object-fit: contain; }
+.login-name { color: var(--text); font-size: var(--t-md); }
+.sb-link { justify-content: flex-start; }
+@media (min-width: 901px) { .sidebar-mini .sb-link { justify-content: center; } }
+
+/* ---------- Celular y tableta: estructura común (responsive, 16-nov-2026; informes/diseno/responsive/auditoria.md) ---------- */
+/* Menú escondido: sin sombra (asomaba como una franja gris a la izquierda) y fuera del recorrido con el teclado. */
+@media (max-width: 900px) {
+  .sidebar, .sidebar-mini .sidebar { visibility: hidden; box-shadow: none; transition: transform .2s, visibility 0s .2s; }
+  .sidebar-open .sidebar, .sidebar-open.sidebar-mini .sidebar { visibility: visible; box-shadow: 0 0 30px rgba(0,0,0,.15); transition: transform .2s; }
+}
+/* Barra de arriba en el celular: una fila con ☰, ←, el título (se recorta con «…»), la lupa y el «?» a la derecha.
+   Lo demás (aviso de demo, cifras del POS) baja a una segunda fila. La caja .seller queda vacía con el menú lateral
+   (nombre y Salir están en el menú) y con margin-left: auto se repartía el espacio con la lupa: por eso no sale. */
+@media (max-width: 900px) {
+  .has-sidebar .topbar { gap: 8px; padding: 8px 12px; min-height: 0; }
+  .has-sidebar .topbar > .seller { display: none !important; }
+  .has-sidebar .topbar > .brand { flex: 1 1 auto; min-width: 0; max-width: calc(100% - 208px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .has-sidebar .topbar > .erp-find { margin-left: auto; }
+  .sb-toggle { width: 44px; height: 44px; padding: 0; margin-left: -6px; justify-content: center; align-items: center; border-radius: var(--r); }
+  .erp-back { width: 40px; height: 40px; margin-right: 0; }
+  .has-sidebar .topbar > .demo-badge { margin: -2px 0 2px; }
+}
+@media (max-width: 900px) and (pointer: coarse) {
+  .erp-back, .topbar .erp-find, .erp-help { width: 44px; height: 44px; flex-basis: 44px; }
+  .area-tab { min-height: 44px; }
+}
+/* Ventanas (.overlay): si la ventana es más alta que la pantalla, se baja con el dedo en vez de cortarse arriba y abajo. */
+.overlay { overflow-y: auto; overscroll-behavior: contain; align-items: safe center; }
+.overlay > * { max-width: 100%; flex-shrink: 0; }
+@media (max-width: 600px) { .overlay { padding: 8px; } }
+/* Avisos en el celular: una línea por aviso. */
+@media (max-width: 600px) {
+  .erp-alerts { gap: 6px; margin-bottom: 8px; }
+  .erp-alerts > .prep-alert { padding: 6px 10px 6px 12px; font-size: 14px; }
+}
+/* Paneles dentro de cuadrículas y filas: se pueden encoger hasta el ancho de la pantalla (si no, una tabla o un texto
+   largo adentro ensanchaba toda la columna y la página se corría de lado, ej. Permisos y vacaciones, Caja general). */
+@media (max-width: 900px) {
+  main :is(.panel, .ui-card, section, aside, article, form, details, .erp-alerts) { min-width: 0; }
+}
+/* Cifras de la barra del Punto de venta (Crédito, Pago pendiente, Domicilios): se tocan con el dedo. */
+@media (pointer: coarse) { .stats .stat-link, .stats .stat-btn { min-height: 40px; display: inline-flex; align-items: center; } }
+/* Campo de subir archivo: no más ancho que su caja (en Movimientos del banco empujaba la página 31 px). */
+input[type="file"] { max-width: 100%; min-width: 0; }
+/* «¿Olvidaste tu usuario o PIN?» en la entrada (21-nov-2026). */
+.login .login-forgot { align-self: center; font-size: 14px; padding: 6px 4px; }
+.login .login-title { font-size: 20px; margin: 0; }
+.login .login-help { margin: 0; line-height: 1.4; }
+.login .login-cliente { align-self: center; font-weight: 600; font-size: 15px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; }

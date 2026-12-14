@@ -1,0 +1,150 @@
+/* Panel Ayuda y soporte (public/ayuda.js), en todas las pantallas. El panel usa las variables de sistema.css (revisión de diseño,
+   15-nov-2026); el botón de la cabecera y del menú queda como estaba: es de la cabecera. */
+.help-btn { margin-left: 8px; height: 34px; padding: 0 12px; border-radius: 999px; font-weight: 600; color: var(--accent); border-color: var(--accent); background: var(--panel); }
+.help-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+.sb-help { width: 100%; height: auto; border: 0; background: transparent; justify-content: flex-start; font-weight: 600; color: var(--accent); }
+.sb-help-ico { width: 20px; text-align: center; font-size: 16px; }
+.sidebar-mini .sb-help { justify-content: center; }
+
+.help-shade { position: fixed; inset: 0; background: color-mix(in srgb, var(--text) 35%, transparent); z-index: 1100; display: none; }
+.help-open .help-shade { display: block; }
+.help-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); z-index: 1101; background: var(--surface); color: var(--text);
+  box-shadow: var(--shadow-pop); display: flex; flex-direction: column; transform: translateX(105%); transition: transform .2s ease; }
+.help-panel.open { transform: none; }
+.hp-head { display: flex; align-items: center; justify-content: space-between; padding: var(--s3) var(--s4) 6px; border-top: 5px solid var(--brand); }
+.hp-head h2 { margin: 0; font-size: var(--t-lg); }
+.hp-tabs { display: flex; flex-wrap: wrap; gap: 0; padding: 0 var(--s2); border-bottom: 1px solid var(--line); flex-shrink: 0; }
+.hp-tabs button { height: var(--h); border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--text-2); padding: 0 var(--s2); font-weight: 600; font-size: var(--t); }
+.hp-tabs button[aria-selected="true"] { color: var(--brand); border-bottom-color: var(--brand); }
+.hp-body { flex: 1; overflow-y: auto; padding: 14px var(--s4) var(--s5); display: flex; flex-direction: column; gap: 10px; }
+.hp-body p { margin: 0; }
+.hp-sub { margin: var(--s2) 0 0; font-size: var(--t); color: var(--text-2); text-transform: uppercase; letter-spacing: .03em; }
+.hp-results, .hp-list { display: flex; flex-direction: column; gap: var(--s2); }
+.hp-topic { height: auto; width: 100%; text-align: left; white-space: normal; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px var(--s3); }
+.hp-topic:hover { background: var(--brand-soft); }
+.hp-chip { font-size: var(--t-xs); padding: 1px var(--s2); border-radius: var(--r-full); background: var(--brand-soft); color: var(--brand); }
+.hp-guide { border: 1px solid var(--line); border-radius: var(--r); padding: var(--s2) 10px; }
+.hp-guide summary { cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.hp-guide[open] summary { margin-bottom: var(--s2); }
+.hp-guide .hp-topic { margin-top: 6px; }
+.hp-change { border-left: 3px solid var(--brand); padding: var(--s1) 10px; }
+.hp-change p { margin-top: 2px; }
+.hp-title { margin: 0; font-size: var(--t-md); }
+.hp-back { align-self: flex-start; }
+.hp-doc { line-height: 1.55; }
+.hp-doc p, .hp-doc ul, .hp-doc ol { margin: 0 0 10px; }
+.hp-doc ol, .hp-doc ul { padding-left: 22px; }
+.hp-doc li { margin-bottom: var(--s1); }
+.hp-doc h4 { margin: 14px 0 6px; font-size: var(--t); }
+.hp-foot { margin-top: var(--s2) !important; }
+.linkish { height: auto; padding: 0; border: 0; background: none; color: var(--brand); text-decoration: underline; white-space: normal; font-weight: 600; }
+.hp-error { color: var(--bad); }
+.hp-form { display: flex; flex-direction: column; gap: var(--s3); }
+.hp-form label { display: flex; flex-direction: column; gap: var(--s1); }
+.hp-kinds { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.hp-kinds legend { margin-bottom: var(--s1); }
+.hp-kind { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-full); font-size: var(--t); cursor: pointer; }
+.hp-kind input { width: auto; height: auto; }
+.hp-kind:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.hp-actions { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: flex-end; }
+.hp-msg { color: var(--bad); min-height: 1em; }
+.hp-done h3 { margin: 0 0 6px; }
+.hp-done button { margin-top: var(--s3); }
+.hp-req { border: 1px solid var(--line); border-radius: var(--r); padding: 10px var(--s3); display: flex; flex-direction: column; gap: var(--s1); }
+.hp-req-head { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
+.hp-req-head .muted { margin-left: auto; }
+.hp-note { background: var(--warn-soft); padding: 6px var(--s2); border-radius: var(--r); }
+.hp-status { font-size: var(--t-xs); font-weight: 700; padding: 2px 9px; border-radius: var(--r-full); background: var(--line); }
+.hp-status.s-aprobada, .hp-status.s-en-desarrollo { background: var(--warn-soft); color: var(--warn); }
+.hp-status.s-publicada { background: var(--ok-soft); color: var(--ok); }
+.hp-status.s-rechazada { background: var(--bad-soft); color: var(--bad); }
+.hp-chat { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.hp-msg-user { align-self: flex-end; max-width: 85%; background: var(--brand); color: var(--brand-ink); padding: var(--s2) var(--s3); border-radius: var(--r-lg) var(--r-lg) var(--r-sm) var(--r-lg); white-space: pre-wrap; }
+.hp-msg-bot { align-self: flex-start; max-width: 95%; overflow-wrap: anywhere; background: var(--surface-2); padding: 10px var(--s3); border-radius: var(--r-lg) var(--r-lg) var(--r-lg) var(--r-sm); }
+.hp-msg-bot p, .hp-msg-bot ol, .hp-msg-bot ul { margin: 0 0 6px; }
+.hp-msg-bot ol, .hp-msg-bot ul { padding-left: 20px; }
+.hp-src { margin-top: 6px; color: var(--text-2); }
+.hp-propose { margin-top: var(--s2); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.hp-ask { display: flex; gap: var(--s2); align-items: flex-end; position: sticky; bottom: 0; background: var(--surface); padding-top: 6px; }
+.hp-ask textarea { flex: 1; }
+.help-btn .help-label { margin-left: 6px; }
+@media (max-width: 700px) {
+  .help-btn { margin-left: auto; width: 38px; padding: 0; }
+  .help-btn .help-label { display: none; }
+}
+/* Notas propias de la empresa (segunda capa de la guía). */
+.hp-chip-own { background: var(--warn-soft); color: var(--warn); }
+.hp-own { border-left: 4px solid var(--warn); background: var(--warn-soft); border-radius: var(--r); padding: var(--s2) var(--s3); }
+.hp-own-head { font-weight: 700; font-size: var(--t-sm); color: var(--warn); margin-bottom: var(--s1); }
+.help-btn[hidden], .sb-help[hidden] { display: none; }
+.hm-form { display: flex; flex-direction: column; gap: 10px; }
+.hm-form .check { align-items: flex-start; }
+/* Pregúntale al ERP: botón junto a Ayuda y soporte. */
+.erp-btn { color: var(--text); border-color: var(--line-strong); }
+.erp-btn:hover { background: var(--bg); border-color: var(--faint); }
+.help-btn + .help-btn { margin-left: 6px; }
+.hp-kind.hp-urgent:has(input:checked) { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.hp-urgent-txt { color: var(--bad); font-weight: 700; }
+/* Solicitud lista: confirmar si quedó bien (con calificación) o reabrirla. */
+.hp-badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: var(--r-full); background: var(--bad); color: var(--surface); font-size: var(--t-xs); font-weight: 700; line-height: 18px; text-align: center; }
+.hp-ready { border: 2px solid var(--ok); background: var(--ok-soft); gap: var(--s2); }
+.hp-ready > p { margin: 0; }
+.hp-done-note { background: var(--surface); border-radius: var(--r); padding: var(--s2) 10px; overflow-wrap: anywhere; }
+.hp-done-note p { margin: var(--s1) 0 0; }
+.hp-yn { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.hp-rate, .hp-reopen { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border-radius: var(--r); padding: 10px; }
+.hp-rate[hidden], .hp-reopen[hidden] { display: none; }
+.hp-rate label, .hp-reopen label { display: flex; flex-direction: column; gap: var(--s1); }
+.hp-stars { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.hp-stars legend { width: 100%; margin-bottom: var(--s1); font-weight: 600; }
+.hp-stars label { display: inline-flex !important; flex-direction: row !important; cursor: pointer; }
+.hp-stars input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.hp-stars span { display: inline-flex; align-items: center; justify-content: center; width: var(--h); height: var(--h); border: 1px solid var(--line-strong); border-radius: var(--r); font-weight: 700; }
+.hp-stars label:has(input:checked) span { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); }
+.hp-stars input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
+.hp-status.s-reabierta { background: var(--bad-soft); color: var(--bad); }
+.hp-status.s-cerrada { background: var(--line); color: var(--text-2); }
+.hp-closed summary { cursor: pointer; color: var(--text-2); font-size: var(--t); }
+.hp-closed .hp-req { margin-top: var(--s2); }
+/* Pasos numerados (publicación y novedades) y lugar para el video de cada tema. */
+.hp-steps { margin: var(--s1) 0 6px; padding-left: 22px; }
+.hp-steps li { margin-bottom: 3px; }
+.hp-done-note b, .hp-note b { display: block; margin-top: var(--s1); }
+.hp-video { margin: var(--s1) 0 10px; }
+.hp-video video { width: 100%; border-radius: var(--r); background: var(--text); }
+/* Voz: 🎤 preguntar hablando y 🔊 escuchar la respuesta. */
+.hp-mic { width: var(--h-lg); min-width: var(--h-lg); height: var(--h-lg); padding: 0; font-size: var(--t-md); touch-action: none; user-select: none; -webkit-user-select: none; }
+.hp-mic.listening { background: var(--bad); border-color: var(--bad); color: var(--surface); animation: hp-pulse 1s ease-in-out infinite; }
+@keyframes hp-pulse { 50% { box-shadow: 0 0 0 6px var(--bad-soft); } }
+@media (prefers-reduced-motion: reduce) { .hp-mic.listening { animation: none; } }
+.hp-voicebar { display: flex; flex-wrap: wrap; gap: 6px var(--s3); align-items: center; margin-top: 6px; }
+.hp-autoread { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.hp-autoread input { width: auto; height: auto; }
+.hp-voice-msg { color: var(--text-2); }
+.hp-say { margin-top: var(--s1); }
+.hp-say .linkish { font-size: var(--t-sm); }
+/* 🎤 junto al cuadro de "Pedir un cambio" y de las preguntas del asistente. */
+.hp-dictate { display: flex; gap: 6px; align-items: flex-end; }
+.hp-dictate textarea { flex: 1; }
+.hp-clarify label b { font-weight: 600; }
+/* Mis preguntas (historial) y pregunta repetida. */
+.hp-histbar { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-bottom: 10px; }
+.hp-histbar .hp-q { flex: 1 1 180px; }
+.hp-histbar select { width: auto; }
+.hp-hist { display: flex; flex-direction: column; gap: var(--s2); }
+.hp-histitem summary { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; cursor: pointer; }
+.hp-histitem summary b { flex: 1 1 200px; }
+.hp-star { border: 0; background: none; font-size: var(--t-md); padding: 0 var(--s1); height: auto; cursor: pointer; }
+.hp-changed { color: var(--warn); }
+.hp-repeat { border: 1px solid var(--brand); }
+
+/* Sistema de diseño: título con ícono, botones del panel de 40 px y avisos con ícono. */
+.hp-head { border-top-color: var(--brand); padding: var(--s3) var(--s4) var(--s2); }
+.hp-head h2 { display: flex; align-items: center; gap: var(--s2); font-weight: 600; }
+.hp-head h2 svg.i { color: var(--brand); }
+.help-panel .hp-topic { border-radius: var(--r); border-color: var(--line); }
+.help-panel input:not([type=checkbox]):not([type=radio]), .help-panel select, .help-panel textarea { border-radius: var(--r); border-color: var(--line-strong); }
+.help-panel input:not([type=checkbox]):not([type=radio]), .help-panel select { height: var(--h); }
+.help-panel svg.i { vertical-align: -3px; }
+.hp-status { display: inline-flex; align-items: center; gap: var(--s1); }
+.hp-sub { text-transform: none; letter-spacing: 0; font-size: var(--t-xs); font-weight: 600; color: var(--text-3); }

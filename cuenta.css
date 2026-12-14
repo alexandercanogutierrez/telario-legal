@@ -1,0 +1,85 @@
+/* Cuenta de empresa (multiempresa, 16-nov-2026): crear cuenta, entrar y la página de la empresa. Usa los colores de styles.css. */
+.cuenta { min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 32px 16px; box-sizing: border-box; }
+.cuenta .panel { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
+.cuenta.ancha .panel { max-width: 760px; }
+.cuenta h1 { font-size: 22px; margin: 0; }
+.cuenta h2 { font-size: 17px; margin: 0; }
+.cuenta label { display: block; margin-bottom: 4px; }
+.cuenta input, .cuenta select, .cuenta textarea { width: 100%; box-sizing: border-box; }
+.cuenta textarea { min-height: 70px; }
+.cuenta .casilla { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.cuenta .casilla input { width: auto; margin-top: 3px; }
+.cuenta .fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.cuenta .pasos { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.cuenta .pasos li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.cuenta .pasos li.hecho { color: var(--muted); }
+.cuenta .pasos li.activo { border-color: var(--accent); background: var(--accent-soft); }
+.cuenta .pasos .marca { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 12px; flex: none; }
+.cuenta .pasos li.hecho .marca { background: var(--ok); border-color: var(--ok); color: #fff; }
+.cuenta .seccion { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+.cuenta .codigo { font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: var(--bg); padding: 6px 8px; border-radius: 8px; word-break: break-all; }
+.cuenta .barra { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.cuenta .barra span { display: block; height: 100%; background: var(--accent); }
+.cuenta .borrador { background: var(--bad-soft); color: var(--bad); padding: 8px 10px; border-radius: 8px; font-size: 13px; }
+.cuenta.legal .panel { max-width: 760px; }
+.cuenta.legal p, .cuenta.legal li { font-size: 15px; }
+.cuenta .shp-caja { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.cuenta .shp-caja details > * + * { margin-top: 8px; }
+.cuenta .shp-pasos { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.cuenta .cat-form { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.cuenta .pasos li .der { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.cuenta .pasos li .sub { color: var(--muted); font-size: 12px; }
+.cuenta #ped-estado, .cuenta #e-tipo, .cuenta #c-link { width: auto; }
+.cuenta .cat-foto { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+
+/* Prueba gratis y plan (plan-cuenta.js, 21-nov-2026). */
+.cuenta .plan-opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.cuenta .plan-op { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.cuenta .plan-op.elegido { border-color: var(--accent); background: var(--accent-soft); }
+.cuenta .plan-op button { margin-top: 4px; }
+.cuenta .plan-op.con-instalacion { background: var(--bg); }
+.cuenta .plan-op a.btn { margin-top: 4px; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border: 1px solid var(--line-strong, var(--line)); border-radius: 8px; color: inherit; text-decoration: none; font-weight: 600; }
+.cuenta .plan-aviso { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 8px 10px; border-radius: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.cuenta .plan-pausa { border: 2px solid var(--accent); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+/* Carritos abandonados (QA 22-nov-2026): la casilla «Escribirles…» al lado de su texto, también en el celular. */
+.cuenta #sec-carritos label[for="car-on"] { display: flex; align-items: center; gap: 8px; }
+.cuenta #sec-carritos label[for="car-on"] input { width: 18px; flex: none; }
+
+/* Opciones de los productos (opciones-cuenta.js) */
+.cuenta .opc-caja { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.cuenta .opc-caja h4 { margin: 10px 0 0; }
+/* Varias sedes (sedes-cuenta.js, 22-nov-2026). */
+.cuenta .sede-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.cuenta .sede-horario { display: grid; grid-template-columns: 90px 1fr; gap: 6px 10px; align-items: center; }
+.cuenta .sede-horario .fila select { width: auto; }
+.cuenta details.sede summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cuenta details.sede summary .small { flex-basis: 100%; }
+.cuenta details.sede .chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--bad-soft); color: var(--bad); }
+.cuenta details.sede .chip.ok { background: var(--ok-soft, var(--accent-soft)); color: var(--ok); }
+.cuenta .sedes-lista { display: flex; flex-direction: column; gap: 8px; }
+.cuenta .zonas li { cursor: default; padding: 4px 10px; }
+.cuenta .sede-regla select, .cuenta #ped-sede { width: auto; }
+/* Comandas y estados (comandas-cuenta.js, 22-nov-2026). */
+.cuenta .cm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px 12px; }
+.cuenta .cm-fila { justify-content: flex-start; }
+.cuenta .cm-fila select, .cuenta .cm-fila input { width: auto; }
+.cuenta a.boton { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--r); text-decoration: none; font-weight: 600; }
+.cuenta a.boton.primary { background: var(--brand); color: var(--brand-ink); border: 1px solid var(--brand); }
+
+/* Mi cuenta → Usuarios (ingreso-cuenta.js, 22-nov-2026): invitar por correo, invitaciones, sesiones abiertas e ingresos. */
+.cuenta #usuarios-cuenta { display: flex; flex-direction: column; gap: 14px; }
+.cuenta #usuarios-cuenta .pasos li { cursor: default; flex-wrap: wrap; }
+.cuenta #usuarios-cuenta .u-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 220px; }
+.cuenta #usuarios-cuenta .u-info .sub { word-break: break-word; }
+.cuenta #usuarios-cuenta .u-caja { display: flex; flex-direction: column; gap: 8px; }
+.cuenta #usuarios-cuenta h3 { font-size: 15px; margin: 0; }
+.cuenta #usuarios-cuenta .u-form { display: grid; grid-template-columns: 1fr 1.4fr 1.3fr; gap: 8px; }
+@media (max-width: 640px) { .cuenta #usuarios-cuenta .u-form { grid-template-columns: 1fr; } }
+.cuenta #usuarios-cuenta .u-mods { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.cuenta #usuarios-cuenta .u-perm { flex-basis: 100%; display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.cuenta #usuarios-cuenta .u-tag { align-self: flex-start; font-size: 11px; background: var(--accent-soft); color: var(--accent); border-radius: 6px; padding: 1px 6px; }
+.cuenta #usuarios-cuenta summary { cursor: pointer; font-weight: 600; }
+.cuenta #usuarios-cuenta .u-tabla { overflow-x: auto; }
+.cuenta #usuarios-cuenta table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cuenta #usuarios-cuenta th, .cuenta #usuarios-cuenta td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cuenta #sec-bienvenida-form { border: 2px solid var(--accent); border-radius: 12px; padding: 14px; }

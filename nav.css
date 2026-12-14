@@ -1,0 +1,243 @@
+/* Menú por áreas (public/nav.js): áreas desplegables con sus submódulos, números de pendientes, ruta y pestañas arriba
+   de cada página, y el buscador (Ctrl+K). La estructura del menú (ancho, reducido a íconos, celular) está en styles.css. */
+
+/* ----- Áreas del menú ----- */
+/* El ancho del menú está en styles.css (--sidebar): los nombres largos pasan a dos líneas en vez de cortarse. */
+@media (max-width: 900px) { .sidebar, .sidebar-mini .sidebar { width: min(284px, 86vw); } }
+.sb-area { display: flex; flex-direction: column; }
+.sb-area-head { position: relative; }
+.sb-area.in-area > .sb-area-head { color: var(--text); }
+.sb-area.in-area > .sb-area-head svg:first-child { color: var(--accent); }
+.sb-caret { margin-left: auto; display: inline-flex; color: var(--faint); transition: transform .15s; }
+.sb-caret svg { width: 16px; height: 16px; flex: 0 0 16px; }
+.sb-area.open .sb-caret { transform: rotate(180deg); }
+.sb-sub { display: none; flex-direction: column; gap: 1px; margin: 2px 0 6px 21px; padding-left: 10px; border-left: 1px solid var(--line); }
+.sb-area.open .sb-sub { display: flex; }
+.sb-sublink { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 14px;
+  border: 0; background: transparent; width: 100%; height: auto; cursor: pointer; text-align: left; justify-content: flex-start; white-space: nowrap; font-weight: 500; }
+.sb-sublink > span { overflow: hidden; text-overflow: ellipsis; }
+.sb-sublink:hover { background: var(--bg); color: var(--text); }
+.sb-sublink.current { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.sb-single .sb-text, .sb-area-head .sb-text:not(.sb-caret) { overflow: hidden; text-overflow: ellipsis; }
+
+/* Números de pendientes */
+.sb-count { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+  font-size: 11.5px; font-weight: 700; display: inline-grid; place-items: center; line-height: 1; }
+.sb-area-head .sb-count { margin-left: auto; }
+.sb-area-head .sb-count + .sb-caret { margin-left: 4px; }
+.sb-area.open > .sb-area-head .sb-count { display: none; }
+
+/* Buscar (Ctrl+K) en el menú */
+.sb-search { margin-top: 6px; justify-content: flex-start; }
+@media (min-width: 901px) { .sidebar-mini .sb-search { justify-content: center; } }
+.sb-search kbd, .erp-k kbd { font: 600 11px/1 system-ui, sans-serif; color: var(--faint); border: 1px solid var(--line-strong); border-radius: 5px; padding: 2px 5px; margin-left: 6px; }
+
+/* Ayuda y soporte ya es un área del menú: no se repite el botón de abajo (el ❓ de arriba sigue). */
+.nav-help-area .sb-foot .sb-help { display: none; }
+
+/* Menú reducido a íconos (PC): solo el ícono del área; el número queda como un punto. */
+@media (min-width: 901px) {
+  .sidebar-mini .sb-sub { display: none !important; }
+  .sidebar-mini .sb-area.in-area > .sb-area-head, .sidebar-mini .sb-single.current { background: var(--accent-soft); color: var(--accent); }
+  .sidebar-mini .sb-link .sb-count { position: absolute; top: 3px; right: 9px; min-width: 9px; width: 9px; height: 9px; padding: 0; font-size: 0; }
+  .sidebar-mini .sb-link { position: relative; }
+  .sidebar-mini .sb-area.open > .sb-area-head .sb-count { display: inline-grid; }
+}
+
+/* ----- Ruta y pestañas arriba de la página ----- */
+.area-bar { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; padding: 6px 20px 0; background: var(--panel); border-bottom: 1px solid var(--line); }
+.area-crumbs { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); padding: 4px 0 8px; white-space: nowrap; }
+.area-crumbs svg { width: 16px; height: 16px; color: var(--accent); }
+.area-crumbs b { color: var(--text); }
+.area-tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; min-width: 0; }
+.area-tabs::-webkit-scrollbar { display: none; }
+.area-tab { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px 9px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600;
+  border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; height: auto; white-space: nowrap; cursor: pointer; }
+.area-tab:hover { color: var(--text); border-bottom-color: var(--line-strong); }
+.area-tab.current { color: var(--accent); border-bottom-color: var(--accent); }
+.area-tab .sb-count { margin-left: 0; }
+/* La barra de arriba queda pegada a las pestañas (sin doble línea). */
+.has-sidebar .topbar:has(+ .area-bar:not(.hidden)) { border-bottom: 0; }
+@media (max-width: 900px) {
+  /* En el celular, sin pestañas (área de un solo submódulo) no se gasta una línea en la ruta. */
+  .area-bar.no-tabs { display: none; }
+  .has-sidebar .topbar:has(+ .area-bar.no-tabs) { border-bottom: 1px solid var(--line); }
+  .area-bar { padding: 4px 12px 0; gap: 0 12px; }
+  .area-crumbs { padding-bottom: 4px; }
+  .area-tabs { flex-basis: 100%; margin: 0 -12px; padding: 0 8px; }
+  .area-tab { padding: 6px 10px 8px; font-size: 13.5px; }
+}
+@media print { .area-bar { display: none !important; } }
+
+/* ----- Buscador (Ctrl+K) ----- */
+.erp-k { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.35); display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; }
+.erp-k-card { width: min(560px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.25); overflow: hidden; }
+.erp-k-in { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.erp-k-in input { border: 0; height: 36px; padding: 0; background: transparent; font-size: 16px; }
+.erp-k-in input:focus { outline: 0; }
+.erp-k-list { list-style: none; margin: 0; padding: 6px; max-height: min(52vh, 420px); overflow-y: auto; }
+.erp-k-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.erp-k-list li small { color: var(--faint); font-weight: 500; white-space: nowrap; }
+.erp-k-list li.on { background: var(--accent-soft); color: var(--accent); }
+.erp-k-list li.erp-k-none { color: var(--muted); font-weight: 400; cursor: default; }
+.erp-k-foot { padding: 8px 14px; border-top: 1px solid var(--line); }
+@media (max-width: 900px) { .erp-k-foot { display: none; } }
+
+/* Logo del ERP en el menú: oculto hasta saber cuál es (nav.js, showBrand). */
+.sb-logo[hidden] { display: none; }
+/* Número de Solicitudes: gris si son normales; rojo con 🔴 si hay urgentes o reabiertas. */
+.sb-count.sb-count-soft { background: var(--line-strong); color: var(--text); }
+.sb-count.sb-count-urgent { background: var(--bad-soft); color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); font-weight: 800; }
+
+/* ----- Que la página no salte al cambiar de submódulo ----- */
+/* La barra de la derecha (scroll) siempre tiene su lugar: el contenido no se corre de lado entre páginas cortas y largas. */
+html { scrollbar-gutter: stable; }
+/* Mismo alto de la barra de arriba en todas las páginas, también antes de que llegue el botón de Ayuda y soporte. */
+.has-sidebar .topbar { min-height: 54px; }
+/* «←» Regresar: junto al título de la pantalla, en PC y en el celular. */
+.erp-back { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; margin-right: -8px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text, inherit); cursor: pointer; flex-shrink: 0; }
+.erp-back[hidden] { display: none; }
+.erp-back:hover { background: var(--accent-soft); color: var(--accent); }
+@media (min-width: 901px) {
+  /* En el computador va siempre en una línea: si las cifras del día no caben, se recortan (se deslizan de lado). */
+  .has-sidebar .topbar { flex-wrap: nowrap; }
+  .has-sidebar .topbar > * { flex-shrink: 0; }
+  .has-sidebar .topbar .stats { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  .has-sidebar .topbar .stats::-webkit-scrollbar { display: none; }
+  /* La ruta y las pestañas: el mismo alto en todas las páginas (también con un solo submódulo y mientras llega el menú). */
+  .area-bar { min-height: 45px; }
+}
+
+/* ----- Buscador de arriba: caja «Buscar producto…» y productos en el Ctrl+K (public/buscador.js) ----- */
+.topbar .erp-find { flex: 0 1 300px; min-width: 0; justify-content: flex-start; gap: 8px; height: 38px; padding: 0 10px; color: var(--muted);
+  background: var(--bg); border-color: var(--line); font-size: 14px; overflow: hidden; }
+.has-sidebar .topbar > .erp-find { flex-shrink: 1; }
+.topbar .erp-find:hover { border-color: var(--line-strong); color: var(--text); }
+.topbar .erp-find svg { flex: 0 0 auto; }
+.erp-find-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.erp-find kbd { font: 600 11px/1 system-ui, sans-serif; color: var(--faint); border: 1px solid var(--line-strong); border-radius: 5px; padding: 2px 5px; }
+@media (max-width: 900px) {
+  /* En el celular solo la lupa (la barra de arriba ya va llena). */
+  .topbar .erp-find { flex: 0 0 40px; width: 40px; padding: 0; justify-content: center; margin-left: auto; }
+  .topbar .erp-find + * { margin-left: 0 !important; }
+  .erp-find-text, .erp-find kbd { display: none; }
+}
+.erp-k-list li.erp-k-item { justify-content: flex-start; gap: 10px; padding: 6px 10px; font-weight: 400; }
+.erp-k-thumb { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 8px; background: var(--bg); display: grid; place-items: center; overflow: hidden; font-size: 18px; }
+.erp-k-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.erp-k-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.erp-k-main b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.erp-k-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; }
+.erp-k-list li.erp-k-item small { white-space: nowrap; }
+.erp-k-list li small.erp-k-out { color: var(--bad); }
+/* Solo consulta (Usuarios → Solo consulta): etiqueta arriba y aviso cuando algo intenta guardar. */
+.ro-tag { background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; margin-left: 8px; white-space: nowrap; }
+.sb-foot + .ro-tag { display: inline-block; margin: 4px 12px; }
+.ro-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 9999; max-width: min(92vw, 520px); background: var(--text, #222); color: var(--bg, #fff);
+  padding: 10px 16px; border-radius: 10px; font-size: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, .25); }
+
+/* Buscador de arriba: clientes (iniciales en vez de foto) */
+.erp-k-thumb.erp-k-avatar { font-weight: 700; font-size: 13px; color: var(--accent); background: var(--accent-soft); }
+
+/* Pantalla simple (piloto en Inventario y compras): desplegable en la barra del área, botón «?» y explicaciones ocultas. */
+.area-simple .area-bar { padding-top: 4px; }
+.area-more { position: relative; }
+.area-more > summary { list-style: none; cursor: pointer; }
+.area-more > summary::-webkit-details-marker { display: none; }
+.area-menu { position: fixed; z-index: 40; min-width: 220px; margin-top: 2px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.12); display: flex; flex-direction: column; }
+.area-menu a { padding: 8px 10px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: 14px; }
+.area-menu a:hover, .area-menu a.current { background: var(--accent-soft); color: var(--accent); }
+.area-help { margin-left: auto; flex: 0 0 auto; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--panel); color: var(--muted); font-weight: 700; cursor: pointer; }
+.area-help[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.explain { display: none; }
+body.show-explain .explain { display: block; }
+.area-simple .wms-tabs { display: none; }
+/* Equipo hoy, ya visto hoy: un ícono pequeño arriba a la derecha que lo abre. */
+.team-mini { display: flex; justify-content: flex-end; margin: 0 0 6px; }
+.team-mini-btn { height: auto; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 13px; cursor: pointer; }
+/* Nombre de cada ícono del menú reducido. */
+.sb-tip { position: fixed; z-index: 60; transform: translateY(-50%); padding: 5px 9px; border-radius: 6px; background: #222; color: #fff; font-size: 13px; white-space: nowrap; pointer-events: none; }
+body:not(.area-simple) .simple-only { display: none; }
+.area-simple .area-bar { flex-wrap: nowrap; }
+/* El recuadro que solo tenía las pestañas internas de la página queda vacío en la pantalla simple: no se muestra. */
+.area-simple section.panel:has(> .wms-tabs):not(:has(> :not(.wms-tabs):not(.explain))) { display: none; }
+.area-bar .team-mini { margin: 0 0 0 6px; flex: 0 0 auto; }
+/* Una sola navegación en todo el ERP: Ayuda solo arriba; el nombre y Salir solo en el menú de la izquierda. */
+body.has-sidebar .sidebar .sb-help { display: none !important; }
+body.has-sidebar .topbar #seller-name, body.has-sidebar .topbar #logout { display: none !important; }
+/* En el celular, una sola ayuda: el «?» de la barra del área (abre el mismo panel con todas sus pestañas). */
+@media (max-width: 900px) { body.area-simple .topbar .help-btn { display: none !important; } }
+
+/* Botón «Ver tienda» de la barra de arriba (public/nav.js): abre la tienda en línea en otra pestaña. */
+.store-btn { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px;
+  font-weight: 600; color: var(--text); background: var(--panel); text-decoration: none; }
+.store-btn:hover { border-color: var(--accent); color: var(--accent); }
+.store-btn + .help-btn { margin-left: 8px; }
+@media (max-width: 700px) {
+  .store-btn { width: 38px; padding: 0; justify-content: center; }
+  .store-btn .store-label { display: none; }
+}
+
+/* ---------- Respuesta de los botones (public/nav.js, erpButtons) ---------- */
+/* Al tocar: más oscuro y hundido, también en el celular. */
+button:active:not(:disabled):not(.erp-busy), input[type="submit"]:active:not(:disabled) { filter: brightness(0.86); transform: translateY(1px) scale(0.98); }
+button { -webkit-tap-highlight-color: transparent; }
+/* Guardando / Guardado / No se guardó: el texto va encima del botón, sin cambiarlo. */
+button.erp-busy, button.erp-ok, button.erp-err { position: relative; color: transparent !important; }
+button.erp-busy > *, button.erp-ok > *, button.erp-err > * { visibility: hidden; }
+button.erp-busy::after, button.erp-ok::after, button.erp-err::after {
+  content: attr(data-erp-msg); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; border-radius: inherit; }
+button.erp-busy { cursor: progress; }
+button.erp-busy::after { color: var(--erp-c, currentColor); animation: erp-pulse 1s ease-in-out infinite; }
+button.erp-ok { background: #2f7a3e !important; border-color: #2f7a3e !important; }
+button.erp-err { background: #b3261e !important; border-color: #b3261e !important; }
+button.erp-ok::after, button.erp-err::after { color: #fff; }
+@keyframes erp-pulse { 50% { opacity: 0.45; } }
+.erp-btn-toast { position: fixed; z-index: 3000; max-width: 260px; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); pointer-events: none; }
+.erp-btn-toast.ok { background: #2f7a3e; color: #fff; }
+.erp-btn-toast.err { background: #b3261e; color: #fff; }
+@media (prefers-reduced-motion: reduce) { button.erp-busy::after { animation: none; } button:active { transform: none; } }
+
+/* ---------- Avisos en una sola línea (UX paso 1: <body data-compact-notices>, Mi cola y Pedidos) ---------- */
+.notice-alert.compact { padding: 6px 12px; border-width: 1px; }
+.notice-compact > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 30px; }
+.notice-compact > summary::-webkit-details-marker { display: none; }
+.notice-compact .nc-titles { flex: 1 1 200px; min-width: 0; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notice-compact .nc-imp { color: var(--bad); font-weight: 700; }
+.notice-compact .nc-toggle { font-size: 13px; }
+.notice-compact[open] > summary { border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 8px; }
+
+/* ---------- La barra de arriba se acomoda (Capacitación, 15-nov-2026: a 1280 px «🛵 Domicilios» quedaba cortado) ---------- */
+/* Antes las cifras (Crédito, Pago pendiente, Domicilios) se recortaban de lado. Ahora, en este orden, se hace espacio:
+   1) el buscador se encoge (hasta solo la lupa), 2) «Ayuda y soporte» queda como ícono ❓ (el nombre va en el título)
+   y 3) si aun así no cabe, las cifras pasan a una segunda línea. Nunca se esconden. */
+@media (min-width: 901px) {
+  .has-sidebar .topbar .stats { flex: 0 0 auto; overflow: visible; }
+  .has-sidebar .topbar .stats > * { white-space: nowrap; }
+  .has-sidebar .topbar > .erp-find { flex: 0 1 300px; min-width: 40px; }
+}
+@media (min-width: 901px) and (max-width: 1440px) {
+  .help-btn { width: 38px; padding: 0; flex: 0 0 38px; }
+  .help-btn .help-label { display: none; }
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  .has-sidebar .topbar { flex-wrap: wrap; row-gap: 4px; }
+  .has-sidebar .topbar .stats { flex: 1 1 100%; order: 10; flex-wrap: wrap; justify-content: flex-end; margin-left: 0; row-gap: 2px; }
+  .has-sidebar .topbar > .erp-find .erp-find-text, .has-sidebar .topbar > .erp-find kbd { display: none; }
+  .has-sidebar .topbar > .erp-find { flex: 0 0 40px; width: 40px; padding: 0; justify-content: center; margin-left: auto; }
+}
+
+/* Avisos en una línea: la caja no se ensancha con el texto largo (antes el «ver» quedaba afuera y la página se corría
+   2 px de lado en el celular). En el celular solo queda «2 avisos sin leer · 1 importante · ver». */
+.notice-compact { min-width: 0; max-width: 100%; }
+@media (max-width: 600px) {
+  .erp-alerts > .notice-alert.compact, .notice-alert.compact { padding: 0 10px 0 12px; }
+  .notice-alert.compact:has(details[open]) { padding-bottom: 10px; }
+  .notice-compact > summary { flex-wrap: nowrap; min-height: 40px; }
+  .notice-compact > summary > span:first-child { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+  .notice-compact .nc-titles { display: none; }
+  .notice-compact .nc-toggle { flex: none; padding: 8px 0 8px 8px; }
+}

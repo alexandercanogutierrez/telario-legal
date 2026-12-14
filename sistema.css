@@ -1,0 +1,275 @@
+/* =====================================================================================================================
+   Sistema de diseño del ERP (UX fase 1, 15-nov-2026). Una sola fuente de colores, letras, medidas y componentes.
+   - Lo carga styles.css (@import, primero) y cotiza.css (páginas para clientes). No hay que agregarlo a cada página.
+   - Las pantallas usan las variables (--brand, --surface, --text-2…) y las clases .ui-* de abajo. No escribir colores
+     sueltos (#xxxxxx): si falta uno, se agrega aquí.
+   - El color de la marca es de cada empresa (Configuración → Herramientas del ERP → Marca y navegación): nav.js pone --brand-base.
+   - Guía con ejemplos: informes/diseno/sistema-base.md · íconos: informes/diseno/iconos.md
+   ===================================================================================================================== */
+:root {
+  /* Marca (configurable por empresa). --brand-base es el color guardado; lo demás se calcula. */
+  --brand-base: #b3405f;
+  --brand: var(--brand-base);
+  --brand-hover: color-mix(in srgb, var(--brand) 84%, #000);
+  --brand-soft: color-mix(in srgb, var(--brand) 12%, #fff);
+  --brand-ink: #fff;
+  --accent-2: #1fb3aa;              /* turquesa: solo para resaltar o en gráficos, nunca para texto */
+
+  /* Neutros cálidos */
+  --bg: #f6f4f1;
+  --surface: #fff;
+  --surface-2: #faf8f5;
+  --line: #e7e2db;
+  --line-strong: #d3ccc2;
+  --text: #24211d;
+  --text-2: #5f5a52;
+  --text-3: #8c867c;
+
+  /* Estados: un color por estado, con su fondo suave. */
+  --ok: #2f7a3e;   --ok-soft: #e7f3e9;
+  --warn: #8a5a00; --warn-soft: #fbf1dc;
+  --bad: #b3261e;  --bad-soft: #fbe7e5;
+  --info: #2a5d8f; --info-soft: #e6eef7;
+
+  /* Letras */
+  --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --t-xs: 12px; --t-sm: 13px; --t: 15px; --t-md: 16px; --t-lg: 20px; --t-xl: 24px; --t-2xl: 32px;
+
+  /* Medidas */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --r-sm: 6px; --r: 10px; --r-lg: 16px; --r-full: 999px;
+  --h-sm: 32px; --h: 40px; --h-lg: 48px;   /* alturas: compacto (solo escritorio), normal, táctil */
+  /* Ancho de la página: --page para formularios y pantallas de lectura; --page-wide para las de datos (tablas, calendarios,
+     tableros) con <main class="wide">: en un monitor de 1920 px usan el espacio en vez de dejar una columna angosta. */
+  --page: 1280px; --page-wide: 1640px;
+  --shadow: 0 1px 2px rgba(36, 33, 29, .06), 0 1px 1px rgba(36, 33, 29, .04);
+  --shadow-pop: 0 8px 24px rgba(36, 33, 29, .14);
+
+  /* Nombres de antes (siguen sirviendo; apuntan a los nuevos). */
+  --panel: var(--surface);
+  --muted: var(--text-2);
+  --faint: var(--text-3);
+  --accent: var(--brand);
+  --accent-ink: var(--brand-ink);
+  --accent-soft: var(--brand-soft);
+  --radius: var(--r);
+}
+/* Modo oscuro (automático por el sistema; data-theme="light|dark" en <html> lo fija). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --brand: color-mix(in srgb, var(--brand-base) 62%, #fff);
+    --brand-hover: color-mix(in srgb, var(--brand) 85%, #fff);
+    --brand-soft: color-mix(in srgb, var(--brand-base) 26%, #1b1a18);
+    --brand-ink: #1b1a18;
+    --bg: #1b1a18; --surface: #252321; --surface-2: #2c2a27; --line: #3a3733; --line-strong: #4d4944;
+    --text: #f1eee9; --text-2: #b3ada4; --text-3: #8f897f;
+    --ok: #7fcf8e; --ok-soft: #22352a; --warn: #f0c46a; --warn-soft: #3a3020; --bad: #f2948c; --bad-soft: #3d2422;
+    --info: #8fb8e6; --info-soft: #1f2c3b;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3); --shadow-pop: 0 8px 24px rgba(0, 0, 0, .45);
+  }
+}
+:root[data-theme="dark"] {
+  --brand: color-mix(in srgb, var(--brand-base) 62%, #fff);
+  --brand-hover: color-mix(in srgb, var(--brand) 85%, #fff);
+  --brand-soft: color-mix(in srgb, var(--brand-base) 26%, #1b1a18);
+  --brand-ink: #1b1a18;
+  --bg: #1b1a18; --surface: #252321; --surface-2: #2c2a27; --line: #3a3733; --line-strong: #4d4944;
+  --text: #f1eee9; --text-2: #b3ada4; --text-3: #8f897f;
+  --ok: #7fcf8e; --ok-soft: #22352a; --warn: #f0c46a; --warn-soft: #3a3020; --bad: #f2948c; --bad-soft: #3d2422;
+  --info: #8fb8e6; --info-soft: #1f2c3b;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3); --shadow-pop: 0 8px 24px rgba(0, 0, 0, .45);
+}
+
+/* ----- Utilidades ----- */
+.num { font-variant-numeric: tabular-nums; }
+.t-xs { font-size: var(--t-xs); } .t-sm { font-size: var(--t-sm); }
+.c-2 { color: var(--text-2); } .c-3 { color: var(--text-3); }
+.c-ok { color: var(--ok); } .c-warn { color: var(--warn); } .c-bad { color: var(--bad); } .c-info { color: var(--info); }
+
+/* ----- Íconos (public/iconos.js): <i data-i="nombre"></i> se vuelve un SVG que toma el color del texto. ----- */
+svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+svg.i.sm { width: 16px; height: 16px; } svg.i.lg { width: 22px; height: 22px; }
+i[data-i] { display: inline-block; width: 18px; height: 18px; } /* reserva el lugar mientras carga */
+
+/* ----- Botón ----- */
+.ui-btn { height: var(--h); padding: 0 var(--s4); border-radius: var(--r); border: 1px solid var(--line-strong); background: var(--surface); color: var(--text);
+  font-family: var(--font); font-weight: 600; font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); cursor: pointer;
+  white-space: nowrap; text-decoration: none; transition: background .12s, border-color .12s; }
+.ui-btn:hover { border-color: var(--text-3); background: var(--surface-2); }
+.ui-btn.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.ui-btn.primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+.ui-btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.ui-btn.ghost:hover { background: var(--surface-2); color: var(--text); }
+.ui-btn.danger { background: var(--surface); border-color: var(--bad); color: var(--bad); }
+.ui-btn.danger.solid { background: var(--bad); color: #fff; }
+.ui-btn.sm { height: var(--h-sm); padding: 0 var(--s3); font-size: var(--t-sm); }
+.ui-btn.lg { height: var(--h-lg); padding: 0 var(--s5); font-size: var(--t-md); }
+.ui-btn.block { width: 100%; }
+.ui-btn:disabled, .ui-btn[aria-disabled="true"] { background: var(--surface-2); border-color: var(--line); color: var(--text-3); cursor: not-allowed; }
+.ui-btn-why { display: block; margin-top: 4px; font-size: var(--t-xs); color: var(--text-3); } /* la razón debajo de un botón desactivado */
+/* Botón de ícono: cuadrado, el nombre va en title y aria-label. */
+.ui-icon-btn { width: var(--h); height: var(--h); padding: 0; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); color: var(--text-2);
+  display: inline-grid; place-items: center; cursor: pointer; position: relative; flex: none; }
+.ui-icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
+.ui-icon-btn.lg { width: var(--h-lg); height: var(--h-lg); }
+.ui-icon-btn.plain { border-color: transparent; background: transparent; }
+.ui-dot { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--bad); color: #fff;
+  font-family: var(--font); font-weight: 700; font-size: 10px; line-height: 16px; text-align: center; }
+a.ui-link, .ui-link { color: var(--brand); font-weight: 600; text-decoration: none; cursor: pointer; background: none; border: 0; padding: 0; height: auto; }
+a.ui-link:hover, .ui-link:hover { text-decoration: underline; }
+
+/* ----- Chip / filtro ----- */
+.ui-chip { height: var(--h-sm); padding: 0 12px; border-radius: var(--r-full); border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-2);
+  font-family: var(--font); font-weight: 500; font-size: var(--t-sm); line-height: 1; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; text-decoration: none; }
+.ui-chip:hover { color: var(--text); border-color: var(--text-3); }
+.ui-chip.on, .ui-chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--surface); }
+.ui-chip.marca.on { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); font-weight: 600; }
+.ui-chip .n { font-weight: 700; }
+.ui-chips { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+
+/* ----- Pestañas (un solo estilo en todo el ERP; también las de arriba del área) ----- */
+.ui-tabs { display: flex; gap: var(--s5); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.ui-tabs::-webkit-scrollbar { display: none; }
+/* Nunca se encoge a lo alto: como tiene scroll de lado, dentro de una columna flex (panel Cliente/Pedido de Mensajes) se
+   aplastaba a 1 px cuando el contenido no cabía y el botón de cerrar quedaba fuera de la pantalla (16-nov-2026). */
+.ui-tabs { min-height: fit-content; }
+.ui-tabs > a, .ui-tabs > button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0; margin-bottom: -1px; border: 0;
+  border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--text-2); font-family: var(--font); font-weight: 500; font-size: 14px; line-height: 1; text-decoration: none; cursor: pointer; }
+.ui-tabs > a:hover, .ui-tabs > button:hover { color: var(--text); }
+.ui-tabs > .on, .ui-tabs > [aria-selected="true"], .ui-tabs > [aria-current="page"] { color: var(--text); font-weight: 600; border-bottom-color: var(--brand); }
+.ui-tabs .n { font-size: 11px; font-weight: 700; background: var(--bad-soft); color: var(--bad); border-radius: var(--r-full); padding: 1px 6px; }
+
+/* ----- Etiqueta de estado (siempre con texto, no solo color) ----- */
+.ui-pill { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: var(--r-full); font-family: var(--font); font-weight: 600; font-size: var(--t-xs); line-height: 1; white-space: nowrap;
+  background: var(--surface-2); color: var(--text-2); border: 1px solid var(--line); }
+.ui-pill.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.ui-pill.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.ui-pill.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.ui-pill.info { background: var(--info-soft); color: var(--info); border-color: transparent; }
+.ui-pill.marca { background: var(--brand-soft); color: var(--brand); border-color: transparent; }
+
+/* ----- Tarjeta y cifra ----- */
+.ui-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+.ui-card > .hd { display: flex; align-items: center; gap: var(--s2); padding: var(--s4) var(--s4) 0; }
+.ui-card > .hd h2, .ui-card > .hd h3 { margin: 0; font-size: var(--t-md); font-weight: 600; }
+.ui-card > .hd .act { margin-left: auto; }
+.ui-card > .bd { padding: var(--s4); }
+.ui-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--s4); }
+.ui-kpi { padding: var(--s4); }
+.ui-kpi .l { font-size: var(--t-sm); color: var(--text-2); }
+.ui-kpi .v { font-size: var(--t-2xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.ui-kpi .d { font-size: var(--t-xs); color: var(--text-3); }
+.ui-kpi .ui-bar { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; margin: 8px 0 6px; }
+.ui-kpi .ui-bar > i { display: block; height: 100%; background: var(--brand); border-radius: 3px; }
+
+/* ----- Campo ----- */
+.ui-label { display: block; margin-bottom: 6px; font-size: var(--t-xs); font-weight: 600; color: var(--text-2); }
+.ui-field { width: 100%; height: var(--h); padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--text); font-family: var(--font); font-weight: 400; font-size: var(--t); line-height: 1.2; }
+.ui-field:focus { outline: 2px solid var(--brand); outline-offset: -1px; border-color: transparent; }
+.ui-field.lg { height: var(--h-lg); font-size: var(--t-md); }
+.ui-error { display: block; margin-top: 4px; font-size: var(--t-xs); color: var(--bad); }
+.ui-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); padding: 3px; gap: 2px; }
+.ui-seg > * { height: 34px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; display: grid; place-items: center; font-family: var(--font); font-weight: 500; font-size: var(--t-sm); line-height: 1; color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.ui-seg > .on, .ui-seg > [aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow); }
+
+/* ----- Franja de aviso (una línea, con una acción) ----- */
+.ui-strip { display: flex; align-items: center; gap: var(--s3); min-height: 44px; padding: 6px var(--s3) 6px var(--s4); border-radius: var(--r); background: var(--warn-soft); color: var(--warn); font-size: 14px; }
+.ui-strip.bad { background: var(--bad-soft); color: var(--bad); } .ui-strip.info { background: var(--info-soft); color: var(--info); } .ui-strip.ok { background: var(--ok-soft); color: var(--ok); }
+.ui-strip .tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-strip .tx b { font-weight: 700; }
+.ui-strip .ui-btn { height: 30px; padding: 0 12px; font-size: var(--t-sm); background: transparent; border-color: currentColor; color: inherit; }
+
+/* ----- Tabla (en celular cada fila pasa a tarjeta: ponle data-label a cada <td>) ----- */
+.ui-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ui-table th { position: sticky; top: 0; z-index: 1; background: var(--surface); text-align: left; font-size: var(--t-xs); font-weight: 600; color: var(--text-3); padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ui-table td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.ui-table tr:last-child td { border-bottom: 0; }
+.ui-table tbody tr:hover { background: var(--surface-2); }
+.ui-table .r, .ui-table .money { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-table span.sub, .ui-table small.sub { display: block; font-size: var(--t-xs); color: var(--text-3); margin-top: 2px; } /* solo el dato debajo, no filas tr.sub */
+@media (max-width: 600px) {
+  .ui-table.cards thead { display: none; }
+  .ui-table.cards, .ui-table.cards tbody, .ui-table.cards tr, .ui-table.cards td { display: block; width: 100%; }
+  .ui-table.cards tr { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; margin-bottom: var(--s2); }
+  .ui-table.cards td { border: 0; padding: 3px 0; display: flex; justify-content: space-between; gap: var(--s3); text-align: right; }
+  .ui-table.cards td::before { content: attr(data-label); color: var(--text-3); font-size: var(--t-xs); text-align: left; }
+  .ui-table.cards td[data-label=""]::before { content: none; }
+}
+
+/* ----- Estado vacío ----- */
+.ui-empty { display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding: var(--s6) var(--s4); text-align: center; color: var(--text-2); }
+.ui-empty svg.i { width: 32px; height: 32px; color: var(--text-3); stroke-width: 1.5; }
+.ui-empty b { color: var(--text); font-size: var(--t-md); }
+.ui-empty .ui-btn { margin-top: var(--s2); }
+
+/* ----- Menú desplegable (⋯ Más, ayuda) ----- */
+.ui-menu { position: absolute; z-index: 60; min-width: 220px; display: flex; flex-direction: column; gap: 2px; padding: 6px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: var(--shadow-pop); }
+.ui-menu > a, .ui-menu > button { display: flex; align-items: center; gap: 10px; height: auto; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--text); font-family: var(--font); font-weight: 500; font-size: 14px; line-height: 1.2; text-align: left; justify-content: flex-start; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.ui-menu > a:hover, .ui-menu > button:hover { background: var(--surface-2); }
+.ui-menu > a svg.i, .ui-menu > button svg.i { color: var(--text-2); }
+.ui-menu .sep { height: 1px; background: var(--line); margin: 4px 2px; }
+.ui-menu small { display: block; color: var(--text-3); font-size: var(--t-xs); font-weight: 400; }
+
+/* Lo escondido (atributo hidden) no sale aunque el componente tenga display. */
+.ui-btn[hidden], .ui-icon-btn[hidden], .ui-chip[hidden], .ui-pill[hidden], .ui-card[hidden], .ui-strip[hidden], .ui-empty[hidden], .ui-menu[hidden],
+.ui-error[hidden], .ui-btn-why[hidden], .ui-tabs[hidden], .ui-seg[hidden], .ui-table[hidden] { display: none !important; }
+
+/* Táctil (tableta y celular): nada por debajo de 44 px. */
+@media (pointer: coarse) {
+  .ui-btn, .ui-icon-btn { min-height: 44px; } .ui-icon-btn { min-width: 44px; }
+  .ui-chip { height: 38px; }
+}
+
+/* =====================================================================================================================
+   Celular y tableta (responsive, 16-nov-2026). Cortes: 600 (celular) · 900 (tableta) · táctil = (pointer: coarse).
+   Informe y capturas: informes/diseno/responsive/auditoria.md
+   ===================================================================================================================== */
+/* Táctil: nada por debajo de 44 px. --h es el alto de botones y campos en todo el ERP (base, .ui-btn, .ui-field). */
+@media (pointer: coarse) {
+  :root { --h: 44px; }
+  .ui-tabs > a, .ui-tabs > button { height: 44px; }
+  .ui-seg > * { height: 38px; }
+  .ui-chip { height: 40px; }
+  .ui-link { min-height: 32px; display: inline-flex; align-items: center; }
+}
+/* Táctil: letra de 16 px en los campos. Con menos, el iPhone agranda la página al tocarlos y hay que alejarla a mano. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  select, textarea { font-size: 16px; }
+}
+
+/* Tabla ancha con scroll propio: <div class="ui-scroll-x"><table>…</table></div> (también .table-wrap, la de antes).
+   La página no se corre de lado. nav.js pone data-more="r|l|lr": el borde derecho se desvanece si hay más columnas y la
+   primera columna queda fija mientras se desliza.
+   width: 0 + min-width: 100% → la tabla no ensancha la tarjeta ni la columna que la contiene. */
+.ui-scroll-x { overflow-x: auto; width: 0; min-width: 100%; overscroll-behavior-x: contain; }
+.ui-scroll-x[hidden] { display: none !important; }
+:is(.ui-scroll-x, .table-wrap, [data-scroll-x])[data-more*="r"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+/* Mientras la tabla se desliza, la primera columna (el nombre de la fila: canal, pedido, producto) queda fija a la izquierda. */
+:is(.ui-scroll-x, .table-wrap, [data-scroll-x])[data-more] > table > :is(thead, tbody, tfoot) > tr > :first-child {
+  position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--line); }
+:is(.ui-scroll-x, .table-wrap, [data-scroll-x])[data-more] > table > tbody > tr:hover > :first-child { background: var(--surface-2); }
+
+/* Tabla que en el celular se vuelve una lista: <table class="grid ui-stack">. Cada fila pasa a ser un bloque y sus datos
+   van uno al lado del otro (y bajan de renglón si no caben). Los títulos de columna se esconden (salvo una casilla de
+   «marcar todos»). Para mostrar el nombre del dato antes del valor: <td data-label="Cliente">. Para que un dato ocupe todo
+   el renglón: <td class="ui-row">. No hay que cambiar el JS de la pantalla. */
+@media (max-width: 600px) {
+  table.ui-stack, table.ui-stack > tbody, table.ui-stack > thead, table.ui-stack > tfoot { display: block; width: 100%; }
+  table.ui-stack tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+  /* display con :where (peso cero): así gana el display: none con que cada pantalla esconde columnas en el celular (.m-x). */
+  :where(table.ui-stack) :where(td, th) { display: block; }
+  table.ui-stack tr > td, table.ui-stack tr > th { padding: 0; border: 0; min-width: 0; max-width: 100%; text-align: left; }
+  table.ui-stack th:has(> input[type="checkbox"])::after { content: "Marcar todos"; margin-left: 8px; font-size: var(--t-sm); font-weight: 500; color: var(--text-2); }
+  table.ui-stack th:has(> input[type="checkbox"]) { display: flex; align-items: center; }
+  table.ui-stack tr:has(> th):not(:has(input, select, button)) { display: none; }
+  table.ui-stack tr > th:not(:has(input, select, button)) { display: none; }
+  table.ui-stack tr > td:empty { display: none; }
+  table.ui-stack tr > td[colspan] { flex: 1 1 100%; }
+  table.ui-stack tr > .ui-row { flex: 1 1 100%; }
+  table.ui-stack tr > td[data-label]::before { content: attr(data-label) " "; color: var(--text-3); font-size: var(--t-xs); }
+  table.ui-stack tr:hover { background: none; }
+}
